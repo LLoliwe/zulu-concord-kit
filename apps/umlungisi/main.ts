@@ -82,6 +82,21 @@ const verdictText = {
   unsure: "Asiqiniseki — a hollow bead: v0 cannot judge this one.",
 };
 
+/** Result names (owner rule, 2 Dec 2026): the label line is always the
+ *  agreed phrase, with the rule source or "no rule covers this". */
+function labelLine(report): string {
+  const url = sourceUrlOf(report.labelSource);
+  return `<p class="verdict-label">${esc(report.label)}` +
+    (url
+      ? ` — <a href="${esc(url)}" target="_blank" rel="noopener">rule source</a></p>`
+      : ` — no rule covers this</p>`);
+}
+
+function sourceUrlOf(source: string): string {
+  const m = String(source || "").match(/https?:\/\/\S+/);
+  return m ? m[0] : "";
+}
+
 function render(report): void {
   if (!stage) return;
   const nounClass = report.candidates[0]?.class ?? null;
@@ -121,14 +136,13 @@ function render(report): void {
     ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}<i class="hy"></i> · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
-  const statusWord = report.status === "match" ? "locked" : report.status === "mismatch" ? "snapped" : "hollow, no verdict";
   const reading =
     `<aside class="reading" aria-label="the reading"><h3>Ukufunda — the reading</h3><dl>` +
     `<div><dt>noun</dt><dd>${esc(report.noun || "—")}</dd></div>` +
     `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
     `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "—"}</dd></div>` +
     `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? '<i class="hy"></i>' : ""}</dd></div>` +
-    `<div><dt>result</dt><dd>${statusWord}</dd></div>` +
+    `<div><dt>result</dt><dd>${esc(report.label)}</dd></div>` +
     `</dl></aside>`;
   stage.innerHTML = `
     <div class="weave"><div class="weave-strands">
@@ -137,6 +151,7 @@ function render(report): void {
     ${verbRow}
     </div>${reading}</div>
     <p class="verdict ${esc(report.status)}">${verdictText[report.status]}</p>
+    ${labelLine(report)}
     <p class="verdict-sub">${esc(report.reason)}</p>
     ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix — unsure, not an error.</p>`}
     <p class="source-note">Rule set: ${esc(report.ruleStatus)}. Known gaps: ${esc(report.gaps)}</p>`;

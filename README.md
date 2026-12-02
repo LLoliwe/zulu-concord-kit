@@ -22,7 +22,7 @@ No backend, no accounts, no analytics. Everything runs in the browser.
 
 ```
 npm run gen     # rebuild core/generated/tables.ts from rules/concords.json
-npm test        # 40 tests
+npm test        # 62 tests
 npm run build   # writes dist/iqhoshambazo and dist/umlungisi
 ```
 

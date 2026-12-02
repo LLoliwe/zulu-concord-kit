@@ -3,7 +3,7 @@
  * Nouns come ONLY from the cited examples in core/ (via classes).
  * No grammar is duplicated here.
  */
-import { classes, meta } from "../../core/index.ts";
+import { classes, meta, labelFor } from "../../core/index.ts";
 
 export type Round = {
   noun: string;
@@ -17,6 +17,12 @@ export type Round = {
 
 export type AnswerCheck = {
   right: boolean;
+  /** Internal status, as in core. */
+  status: "match" | "mismatch";
+  /** User-facing result label (grammar-guardrails "Result names"). */
+  label: string;
+  /** The rule source behind the label, or "no rule covers this". */
+  labelSource: string;
   expected: string;
   rule: string;
   source: string;
@@ -60,8 +66,13 @@ export function nextRound(rand: number, exclude): Round {
 export function checkAnswer(round: Round, answer): AnswerCheck {
   const given = answer.trim().toLowerCase();
   const right = given !== "" && given === round.expected;
+  const status: "match" | "mismatch" = right ? "match" : "mismatch";
+  const sourced = typeof round.source === "string" && round.source.trim() !== "";
   return {
     right,
+    status,
+    label: labelFor(status),
+    labelSource: sourced ? round.source : "no rule covers this",
     expected: round.expected,
     rule: `class ${round.class} (${round.prefix}), noun "${round.noun}" (${round.gloss}) takes subject concord ${round.expected}. Draft rule.`,
     source: round.source,

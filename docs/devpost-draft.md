@@ -1,32 +1,35 @@
-# Devpost draft (NOT submitted). Owner review required.
+# Devpost text (DRAFT for the owner to review. Not submitted.)
 
-Category: Skeleton Crew. Repo: zulu-concord-kit (private until owner review).
-Skip student bonus.
+Category: Skeleton Crew. Student bonus: skipped. Repo: https://github.com/LLoliwe/zulu-concord-kit
 
 ## Name
-IsiZulu Dev Kit: uMlungisi and iQhoshambazo
+isiZulu Dev Kit: uMlungisi and iQhoshambazo
 
 ## Short description
-A small, honest toolkit for isiZulu subject-concord agreement. Concord rules live in one JSON file with a cited source per rule. Two apps read it: uMlungisi checks a short phrase, iQhoshambazo drills noun classes. Agreement locks a bead strand, mismatch breaks it. When the rules do not cover a case, the app says so instead of guessing.
+One rules file for isiZulu noun-class agreement, one small core, two apps. uMlungisi checks a noun and verb prefix and says whether it matches a rule, conflicts with it, or is outside coverage. iQhoshambazo is a ten-round drill where each right answer lands a bead on a belt, and a replayable link gives a friend the same ten questions.
 
 ## What it does
-- uMlungisi: type a noun plus verb, get match, mismatch or "unsure", with the rule and its source.
-- iQhoshambazo: ten rounds, pick the subject concord for a noun, finish with a downloadable bead belt (PNG).
-- One shared rules file, 40 passing tests, no network calls, fonts self-hosted.
+- uMlungisi: type a noun and a verb. The result is one of three labels, with the rule source or "no rule covers this". It never claims an error it cannot back up.
+- iQhoshambazo: ten rounds, pick the subject concord for a noun. Wrong answers show the rule and source. Finish with a belt PNG, a per-class tally and "Copy challenge link". A "Check a phrase" link opens the checker with that noun filled in.
+- One rules file (rules/concords.json, 14 noun classes), one core, no network calls, fonts self-hosted.
+- eval/concord-cases.jsonl: 59 generated test cases (match, conflict, outside coverage) usable to test any model or tool against the same rules.
 
 ## Honest limits
-- Rules come from a secondary source (Wikipedia, Zulu grammar) and are marked DRAFT. No first-language speaker has checked them or the Zulu UI wording (app names, Hlola, Asiqiniseki, Iyawa, Isigege siphelele, Thwebula).
-- Bead colours are a visual system only. Their meanings differ by region and maker.
-- No kasi or township forms. Rudwick 2005 and Brookes 2014 are cited as abstracts only.
+- The rules are a draft from a secondary source (English Wikipedia, "Zulu grammar", CC BY-SA) and no first-language speaker has checked them or the isiZulu interface words.
+- Scope is noun prefixes and the primary subject concord (positive indicative) plus the object concord. No vocabulary, no speech, no kasi forms.
+- Bead colours only tell classes apart. Their cultural meanings vary by region and maker.
 
-## How Kiro was used (write-up)
-Kiro Web needs a paid plan, so the build used Kiro CLI (chat, non-interactive) on free access. Kiro generated the rules schema, the two apps and the tests; steering/spec files are in /.kiro (design.md holds the visual rules). I did not take its output on trust: screenshots found ink-on-ink buttons, paper-on-paper labels, a grid bug and a module that failed to parse, and those were fixed by hand and re-tested. Kiro credit use is UNVERIFIED (usage page showed 0/50, grant not yet redeemed). Do not claim credits used.
+## How Kiro was used
+Kiro CLI only (no IDE, Web, Crew, powers or MCP). Kiro Web needs a paid plan.
+- Steering: five files in .kiro/steering (product, design, tech, structure, grammar guardrails). The "Result names" rule was written by the owner into steering, and Kiro then changed the core, both apps and the eval set to follow it.
+- Specs: concord-core, apps, eval-export, challenge-link, result-names in .kiro/specs. For the last three, tests were written first and seen failing, then the code made them pass. Test count went from 40 to 62.
+- Hooks: two hook files are defined in .kiro/hooks. They have not been observed firing from the CLI.
+- Verification: Kiro output was not taken on trust. Screenshots found real bugs the tests missed (an invisible white bead, a round counter that never updated, a hint button with no listener).
 
 ## Built with
-TypeScript, plain JS modules, Node test runner, Host Grotesk and Public Sans (OFL), Kiro CLI.
+TypeScript, Node test runner, Host Grotesk and Public Sans (OFL), Kiro CLI.
 
-## Links (fill after owner approval)
-- Repo: TBD (public + licence + /.kiro not gitignored)
-- uMlungisi URL: TBD
-- iQhoshambazo URL: TBD
-- YouTube demo (<3 min, public): TBD, needs owner approval to upload
+## Links
+- Repo: https://github.com/LLoliwe/zulu-concord-kit
+- Apps: https://lloliwe.github.io/zulu-concord-kit/
+- YouTube demo (under 3 minutes, public): not recorded yet.

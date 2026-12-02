@@ -86,6 +86,8 @@ button:active { transform: scale(.98); }
 
 .feedback { margin-top: 18px; }
 .verdict { font-size: 22px; font-weight: 600; letter-spacing: -.3px; line-height: 1.25; }
+.verdict-label { margin-top: 4px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+.verdict-label a { color: #000; text-decoration: underline; }
 .verdict.mismatch::before, .verdict.wrong::before { content: ""; display: inline-block; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid var(--bead-signal); margin-right: 10px; }
 .verdict-sub { margin-top: 6px; max-width: 62ch; }
 .source-note { font-size: 13px; margin-top: 10px; }

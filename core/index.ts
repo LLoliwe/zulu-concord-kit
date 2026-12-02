@@ -8,8 +8,10 @@ export {
   objectConcord,
   ruleSource,
   checkAgreement,
+  labelFor,
   type ClassId,
   type ConcordId,
+  type CheckStatus,
   type AgreementResult,
 } from "./concord.ts";
 export { classes, personConcords, knownGaps, meta } from "./generated/tables.ts";

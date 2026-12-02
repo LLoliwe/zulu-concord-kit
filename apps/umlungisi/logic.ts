@@ -7,6 +7,7 @@ import {
   classify,
   subjectConcord,
   ruleSource,
+  labelFor,
   meta,
   knownGaps,
 } from "../../core/index.ts";
@@ -25,6 +26,10 @@ export type Report = {
   concord: string | null;
   candidates: ConcCandidate[];
   status: string;
+  /** User-facing result label (grammar-guardrails "Result names"). */
+  label: string;
+  /** The rule source behind the label, or "no rule covers this". */
+  labelSource: string;
   reason: string;
   ruleStatus: string;
   gaps: string;
@@ -85,12 +90,21 @@ export function analyse(noun: string, verb: string): Report {
       source,
     };
   });
+  // Result names: the label is always one of the three agreed phrases,
+  // shown with the deciding rule's source or "no rule covers this".
+  const label = labelFor(result.status);
+  const labelSource =
+    result.status === "unsure" || !candidates[0]?.source || !candidates[0].source.startsWith("http")
+      ? "no rule covers this"
+      : candidates[0].source;
   return {
     noun: result.noun,
     verb: result.verb,
     concord: result.concord,
     candidates,
     status: result.status,
+    label,
+    labelSource,
     reason: result.reason,
     ruleStatus: meta.status,
     gaps: knownGaps.join(" "),
