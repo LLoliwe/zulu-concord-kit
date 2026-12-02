@@ -104,7 +104,7 @@ function render(report): void {
         miniPolys(strandFor(c.class)) +
         `</svg>` +
         `<span class="cls">class ${esc(c.class)}${rule ? " · " + esc(rule.prefix_full) : ""}</span>` +
-        `<span class="form">${esc(c.subjectConcord)}-</span>` +
+        `<span class="form">${esc(c.subjectConcord)}<i class="hy"></i></span>` +
         (c.sourceUrl
           ? `<a class="src" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">source</a>`
           : `<span class="src">no source — this rule should not exist</span>`) +
@@ -118,7 +118,7 @@ function render(report): void {
     ? `<div class="strandline"><span class="strand-label">${esc(report.noun || "—")} · class ${esc(nounClass)}</span>${strandSVG(nounStrand, { count: 16, animate: "thread", hollow: report.status === "unsure" })}</div>`
     : "";
   const verbRow = verbStrand
-    ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}- · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
+    ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}<i class="hy"></i> · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
   const statusWord = report.status === "match" ? "locked" : report.status === "mismatch" ? "snapped" : "hollow, no verdict";
@@ -126,8 +126,8 @@ function render(report): void {
     `<aside class="reading" aria-label="the reading"><h3>Ukufunda — the reading</h3><dl>` +
     `<div><dt>noun</dt><dd>${esc(report.noun || "—")}</dd></div>` +
     `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
-    `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + "-").join(", ") : "—"}</dd></div>` +
-    `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? "-" : ""}</dd></div>` +
+    `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "—"}</dd></div>` +
+    `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? '<i class="hy"></i>' : ""}</dd></div>` +
     `<div><dt>result</dt><dd>${statusWord}</dd></div>` +
     `</dl></aside>`;
   stage.innerHTML = `

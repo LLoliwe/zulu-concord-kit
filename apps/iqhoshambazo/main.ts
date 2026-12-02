@@ -41,6 +41,10 @@ const state = {
   startedAt: Date.now(),
 };
 
+function hy(s: string): string {
+  return s.replace(/-/g, '<i class="hy"></i>');
+}
+
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -87,7 +91,7 @@ function showRound(round): void {
   const st = strandFor(round.class);
   if (question) {
     question.innerHTML =
-      `<span class="class-line">Class ${esc(round.class)} &middot; ${esc(round.prefix)}</span> ` +
+      `<span class="class-line">Class ${esc(round.class)} &middot; ${hy(esc(round.prefix))}</span> ` +
       `<span class="gloss">&ldquo;${esc(round.gloss)}&rdquo; — pick the subject concord that threads:</span>` +
       `<strong class="noun-display">${esc(round.noun)}</strong>` +
       `<div class="strandline" style="margin-top:0.75rem">${strandSVG(st, 14, "thread")}</div>`;
@@ -103,7 +107,7 @@ function showRound(round): void {
       const bead = strandFor(opt.cls);
       btn.innerHTML =
         `<svg class="chip-bead" viewBox="0 0 30 34" aria-hidden="true">${chipBead(bead)}</svg>` +
-        `<span><span class="chip-form">${esc(opt.form)}-</span></span>`;
+        `<span><span class="chip-form">${hy(esc(opt.form))}<i class="hy"></i></span></span>`;
       btn.addEventListener("click", () => answer(opt.form, btn));
       chipsEl.appendChild(btn);
     }
@@ -193,6 +197,8 @@ function updateCounters(): void {
   const s = document.getElementById("score-streak");
   const p = document.getElementById("score-pace");
   if (r) r.textContent = String(Math.min(state.roundNo, TOTAL_ROUNDS));
+  const tk = document.getElementById("round-ticker");
+  if (tk) tk.textContent = `round ${Math.min(state.roundNo, TOTAL_ROUNDS)} of ${TOTAL_ROUNDS}`;
   if (s) s.textContent = String(state.streak);
   if (p) {
     const elapsed = (Date.now() - state.startedAt) / 1000;
@@ -201,25 +207,49 @@ function updateCounters(): void {
   }
 }
 
+const wide = window.matchMedia("(min-width: 980px)");
+wide.addEventListener("change", () => drawBelt());
+
 function drawBelt(): void {
   if (!beltEl) return;
   const n = state.belt.length;
-  if (beltCount) beltCount.textContent = `${n} bead${n === 1 ? "" : "s"}`;
-  if (n === 0) {
-    let slots = "";
-    for (let i = 0; i < TOTAL_ROUNDS; i++) slots += `<polygon points="${tri(i * BW, BW, BH, i % 2 === 1)}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
-    beltEl.innerHTML = `<svg viewBox="0 0 ${TOTAL_ROUNDS * BW} ${BH}" preserveAspectRatio="xMinYMin meet" aria-label="empty belt, ten places">${slots}</svg>`;
-    return;
+  if (beltCount) beltCount.textContent = `${n} of ${TOTAL_ROUNDS} beads held`;
+  const cols = wide.matches ? 5 : TOTAL_ROUNDS;
+  const rows = TOTAL_ROUNDS / cols;
+  const gap = 14;
+  const W = cols * BW;
+  const H = rows * BH + (rows - 1) * gap;
+  let out = "";
+  const cur = Math.min(state.belt.length, TOTAL_ROUNDS - 1);
+  for (let i = 0; i < TOTAL_ROUNDS; i++) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const x = c * BW;
+    const y = r * (BH + gap);
+    const flip = (r + c) % 2 === 1;
+    const pts = tri(x, BW, BH, flip).split(" ").map((pt) => { const [px, py] = pt.split(","); return `${px},${Number(py) + y}`; }).join(" ");
+    if (i < n) {
+      const b = state.belt[i];
+      const bp = tri(x, BW, BH, b.flip).split(" ").map((pt) => { const [px, py] = pt.split(","); return `${px},${Number(py) + y}`; }).join(" ");
+      out += `<polygon class="bead" style="animation-delay:${i * 40}ms" points="${bp}" fill="${b.fill}" stroke="#000000" stroke-width="1.5" vector-effect="non-scaling-stroke" />`;
+    } else if (i === cur && !state.answered) {
+      out += `<polygon class="slot now" points="${pts}" fill="none" stroke="#000000" stroke-width="3" vector-effect="non-scaling-stroke" />`;
+    } else {
+      out += `<polygon class="slot" points="${pts}" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
+    }
   }
-  let polys = "";
-  for (let i = 0; i < n; i++) {
-    const b = state.belt[i];
-    polys +=
-      `<polygon class="bead" style="animation-delay:${i * 40}ms" ` +
-      `points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
+  beltEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMin meet" aria-label="belt with ${n} of ${TOTAL_ROUNDS} beads">${out}</svg>`;
+  const mv = document.getElementById("moves");
+  if (mv) {
+    let rowsHtml = "";
+    for (let k = 0; k < TOTAL_ROUNDS; k++) {
+      const r = state.log[k];
+      rowsHtml += r
+        ? `<li><span class="mn">${r.n}</span><span class="mw">${esc(r.noun)}</span><span class="mc">${hy(esc(r.given))}<i class="hy"></i></span><span class="ms">${r.right ? "Held" : "Dropped"}</span></li>`
+        : `<li class="open"><span class="mn">${k + 1}</span><span class="mw"></span><span class="mc"></span><span class="ms"></span></li>`;
+    }
+    mv.innerHTML = rowsHtml;
   }
-  beltEl.innerHTML =
-    `<svg viewBox="0 0 ${n * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="drop" aria-label="belt with ${n} beads">${polys}</svg>`;
 }
 
 /** The finished belt: drawn from the real answers, exported as PNG. */
