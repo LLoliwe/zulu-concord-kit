@@ -164,7 +164,7 @@ function answer(form, btn): void {
       }
     });
     feedback.appendChild(next);
-    next.focus();
+    next.focus({ preventScroll: true });
   }
 }
 

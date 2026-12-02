@@ -534,3 +534,19 @@ h1.display {
 
 #next-round { margin-top: .75rem; background: var(--ink); color: var(--paper); border: 0; padding: .7rem 1.4rem; font: 700 1rem var(--body, inherit); cursor: pointer; }
 .feedback { min-height: 0; }
+
+/* footer: full width, aligned with the main column, two columns on desktop */
+.footer { max-width: none; margin: 2rem 0 0; padding: 1.25rem 1rem 2rem; border-top: 4px solid var(--ink); }
+.footer p { max-width: 60ch; }
+@media (min-width: 980px) {
+  .footer { padding: 1.5rem 3.5rem 2.5rem; column-count: 2; column-gap: 3rem; }
+  .footer p { break-inside: avoid; }
+}
+/* tighter finish gaps */
+.finish { padding-bottom: 1rem; }
+.finish #export-png { margin-top: 1rem; }
+@media (max-width: 979px) { .finish .belt-final { margin: .75rem 0; } .belt-wrap { overflow: hidden; } }
+
+/* one screen at 1440: the thread under the noun repeats the top strip, so it goes */
+@media (min-width: 980px) { .round .strandline { display: none; } }
+@media (max-width: 979px) { .finish .belt-final, .finish .belt-final svg { height: auto; max-height: 96px; } .finish .belt-final { margin: .75rem 0 1rem; } }
