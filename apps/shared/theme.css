@@ -52,7 +52,7 @@ a { color: #000; text-decoration: underline; text-underline-offset: .2em; }
 svg { display: block; }
 [hidden] { display: none !important; }
 
-button { font: inherit; font-weight: 600; font-size: 16px; color: #fff; background: #000; border: 1px solid #000; border-radius: 0; min-height: 56px; padding: 0 28px; cursor: pointer; transition: transform 120ms var(--ease), background 120ms; }
+button { font: inherit; font-weight: 600; font-size: 16px; color: #fff; background: #000; border: 1px solid #000; border-radius: 999px; min-height: 56px; padding: 0 28px; cursor: pointer; transition: transform 120ms var(--ease), background 120ms; }
 button:hover { transform: translateY(-1px); }
 button:active { transform: scale(.98); }
 
@@ -76,7 +76,7 @@ button:active { transform: scale(.98); }
 .round .strandline { display: none; }
 
 .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 24px; }
-.chip { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; background: #fff; color: #000; border: 1px solid #000; border-radius: 0; padding: 0 16px; }
+.chip { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; background: #fff; color: #000; border: 1px solid #000; border-radius: 999px; padding: 0 16px; }
 .chip:hover { background: #fff; }
 .chip .chip-bead { width: 26px; height: 24px; flex: none; }
 .chip .chip-form { font-size: 20px; }
@@ -234,7 +234,7 @@ button.link:hover { transform: none; }
 .tally .ticks { display: flex; gap: 2px; margin-top: 3px; }
 .tally .ticks .lg-bead { width: 10px; height: 11px; }
 .tally li { padding: 6px 0; }
-.hint-tag { font-size: 12px; font-weight: 400; border: 1px solid #000; border-radius: 0; padding: 0 6px; margin-left: 4px; }
+.hint-tag { font-size: 12px; font-weight: 400; border: 1px solid #000; border-radius: 999px; padding: 0 6px; margin-left: 4px; }
 .bignum { min-width: 2.4ch; }
 
 /* Khulor "sheet": one bordered page that carries the figure and its lines */
