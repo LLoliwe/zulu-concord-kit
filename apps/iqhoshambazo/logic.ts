@@ -72,3 +72,49 @@ export function checkAnswer(round: Round, answer): AnswerCheck {
 export function ruleSetStatus(): string {
   return meta.status;
 }
+
+/**
+ * mulberry32: small deterministic 32-bit PRNG, returns floats in [0,1).
+ * Seeded round selection uses this, never Math.random.
+ */
+export function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * seededRounds(seed, count): the same ordered list of distinct rounds
+ * for the same seed (Fisher-Yates over allRounds, driven by mulberry32).
+ */
+export function seededRounds(seed: number, count: number): Round[] {
+  const rounds = allRounds().slice();
+  const rand = mulberry32(seed);
+  for (let i = rounds.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = rounds[i];
+    rounds[i] = rounds[j];
+    rounds[j] = tmp;
+  }
+  return rounds.slice(0, Math.max(0, Math.min(count, rounds.length)));
+}
+
+/**
+ * parseChallengeHash(hash): "#c=<positive integer>" -> the seed number.
+ * Anything else (garbage, negatives, decimals, other keys) -> null, and
+ * the app falls back to a fresh random seed.
+ */
+export function parseChallengeHash(hash: string): number | null {
+  const m = /^#c=(\d+)$/.exec(hash);
+  if (!m) return null;
+  const n = Number(m[1]);
+  // positive integer, within a sane 32-bit range
+  if (!Number.isSafeInteger(n) || n <= 0 || n > 2147483646) return null;
+  return n;
+}
+

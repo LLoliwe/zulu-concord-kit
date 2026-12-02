@@ -60,6 +60,19 @@ export function analysePhrase(phrase: string): Report {
   return analyse(parts.noun, parts.verb);
 }
 
+/**
+ * nounFromSearch(search): read ?noun=<value> from a location.search
+ * string. Returns the URL-decoded noun, or null when there is no noun
+ * param (empty search, other params only, empty value).
+ */
+export function nounFromSearch(search: string): string | null {
+  if (typeof search !== "string" || search.charAt(0) !== "?") return null;
+  const params = new URLSearchParams(search);
+  const noun = params.get("noun");
+  if (!noun) return null;
+  return noun;
+}
+
 /** analyse(noun, verb): everything the page shows for one check. */
 export function analyse(noun: string, verb: string): Report {
   const result = checkAgreement(noun, verb);

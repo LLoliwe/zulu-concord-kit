@@ -5,7 +5,7 @@
  * joined, broken, or hollow. Grammar comes from core/ via logic.ts;
  * strands from shared beads.ts (bundled ahead, no import needed).
  */
-import { analysePhrase } from "./logic.ts";
+import { analysePhrase, nounFromSearch } from "./logic.ts";
 import { classes, meta } from "../../core/index.ts";
 
 const form = document.getElementById("check-form");
@@ -210,5 +210,13 @@ if (statusEl) statusEl.textContent = meta.status;
 
 // Run immediately so the first paint (and headless DOM dumps) show the
 // strands; the thread-in animation is CSS, keyed to insertion time.
-if (phraseInput && !phraseInput.value) phraseInput.value = "abantu bakhanya";
+// Handoff from iQhoshambazo: a ?noun= param prefills the noun, and only
+// the noun. No verb is invented, nothing beyond the honest no-verb
+// reading is auto-run.
+const handoffNoun = typeof location !== "undefined" ? nounFromSearch(location.search) : null;
+if (handoffNoun) {
+  if (phraseInput) phraseInput.value = handoffNoun;
+} else if (phraseInput && !phraseInput.value) {
+  phraseInput.value = "abantu bakhanya";
+}
 run();
