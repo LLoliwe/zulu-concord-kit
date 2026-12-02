@@ -1,0 +1,14 @@
+{
+  "name": "zulu-concord-kit",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "isiZulu noun-class concord as data: one rule set, generated tables, two apps. DRAFT rules, not a replacement for a teacher.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-tables.ts",
+    "test": "node --test test/*.test.ts"
+  }
+}
