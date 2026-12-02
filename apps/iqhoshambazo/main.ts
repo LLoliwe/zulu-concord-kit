@@ -429,3 +429,6 @@ function renderSideBand(strand): void {
     `<svg class="band-v" viewBox="0 0 240 ${rows * 104}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">${v}</svg>` +
     `<svg class="band-h" viewBox="0 0 ${n * 120} 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${h}</svg>`;
 }
+
+const hintBtnEl = document.getElementById("hint-btn");
+if (hintBtnEl) hintBtnEl.addEventListener("click", requestHint);
