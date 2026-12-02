@@ -219,6 +219,24 @@ const knownGaps = [
  */
 
 
+/**
+ * User-facing result labels (owner rule, 2 Dec 2026, .kiro/steering/
+ * grammar-guardrails.md "Result names"). The internal statuses stay as
+ * they are; only what the UI and the eval reasons print goes through
+ * here. An unknown status can never claim a match or a conflict, so it
+ * falls back to "outside coverage".
+ */
+const RESULT_LABELS = {
+  match: "matches this rule",
+  mismatch: "conflicts with this rule",
+  unsure: "outside coverage",
+};
+
+/** Pure: internal status -> the one agreed user-facing label. */
+export function labelFor(status) {
+  return RESULT_LABELS[status] ?? RESULT_LABELS.unsure;
+}
+
 /** Split "umu-/um-" into ["umu", "um"]; strips the trailing hyphen. */
 function prefixVariants(prefixFull) {
   return prefixFull
@@ -321,7 +339,8 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord: null,
       status: "unsure",
-      reason: "No known primary subject concord at the start of the verb; v0 cannot check this verb.",
+      reason:
+        "outside coverage — no known primary subject concord at the start of the verb; v0 cannot check this verb. No rule covers this.",
     };
   }
 
@@ -331,7 +350,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `Cannot classify the noun "${noun}" by prefix; unsure, not an error.`,
+      reason: `outside coverage — cannot classify the noun "${noun}" by prefix; unsure, not an error. No rule covers this.`,
     };
   }
 
@@ -342,7 +361,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "match",
-      reason: `Subject concord "${concord}" matches all candidate classes (${candidates.join(", ")}). Draft rules, not a replacement for a teacher: check this.`,
+      reason: `matches this rule — subject concord "${concord}" matches all candidate classes (${candidates.join(", ")}). Draft rules, not a replacement for a teacher: check this.`,
     };
   }
 
@@ -351,7 +370,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `Subject concord "${concord}" matches only some candidate classes (${matching.join(", ")}); the prefix is ambiguous, so v0 is unsure.`,
+      reason: `outside coverage — subject concord "${concord}" matches only some candidate classes (${matching.join(", ")}); the prefix is ambiguous, so v0 is unsure. No rule covers this.`,
     };
   }
 
@@ -360,7 +379,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `Subject concord "${concord}" is a personal one; the noun may not be the subject of this verb. Unsure.`,
+      reason: `outside coverage — subject concord "${concord}" is a personal one; the noun may not be the subject of this verb. No rule covers this.`,
     };
   }
 
@@ -368,7 +387,7 @@ export function checkAgreement(noun, verb) {
     ...base,
     concord,
     status: "mismatch",
-    reason: `Subject concord "${concord}" matches none of the candidate classes (${candidates.join(", ")}); expected ${expected
+    reason: `conflicts with this rule — subject concord "${concord}" matches none of the candidate classes (${candidates.join(", ")}); expected ${expected
       .map((e) => `"${e.subjectConcord}" (${e.class})`)
       .join(" or ")}. Per draft rules, source: ${expected[0]?.source ?? "no source"}.`,
   };

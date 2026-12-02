@@ -1,4 +1,4 @@
-import { checkAgreement, classify, subjectConcord, ruleSource, meta, knownGaps, classes } from "./core.js";
+import { checkAgreement, classify, subjectConcord, ruleSource, labelFor, meta, knownGaps, classes } from "./core.js";
 /**
  * Isigqoko strand grammar: every noun class owns one bead strand.
  * Pure, dependency-free, plain erasable TS (the build strips the types).
@@ -206,12 +206,21 @@ export function analyse(noun, verb) {
       source,
     };
   });
+  // Result names: the label is always one of the three agreed phrases,
+  // shown with the deciding rule's source or "no rule covers this".
+  const label = labelFor(result.status);
+  const labelSource =
+    result.status === "unsure" || !candidates[0]?.source || !candidates[0].source.startsWith("http")
+      ? "no rule covers this"
+      : candidates[0].source;
   return {
     noun: result.noun,
     verb: result.verb,
     concord: result.concord,
     candidates,
     status: result.status,
+    label,
+    labelSource,
     reason: result.reason,
     ruleStatus: meta.status,
     gaps: knownGaps.join(" "),
@@ -300,6 +309,21 @@ const verdictText = {
   unsure: "Asiqiniseki — a hollow bead: v0 cannot judge this one.",
 };
 
+/** Result names (owner rule, 2 Dec 2026): the label line is always the
+ *  agreed phrase, with the rule source or "no rule covers this". */
+function labelLine(report) {
+  const url = sourceUrlOf(report.labelSource);
+  return `<p class="verdict-label">${esc(report.label)}` +
+    (url
+      ? ` — <a href="${esc(url)}" target="_blank" rel="noopener">rule source</a></p>`
+      : ` — no rule covers this</p>`);
+}
+
+function sourceUrlOf(source) {
+  const m = String(source || "").match(/https?:\/\/\S+/);
+  return m ? m[0] : "";
+}
+
 function render(report) {
   if (!stage) return;
   const nounClass = report.candidates[0]?.class ?? null;
@@ -339,14 +363,13 @@ function render(report) {
     ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}<i class="hy"></i> · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
-  const statusWord = report.status === "match" ? "locked" : report.status === "mismatch" ? "snapped" : "hollow, no verdict";
   const reading =
     `<aside class="reading" aria-label="the reading"><h3>Ukufunda — the reading</h3><dl>` +
     `<div><dt>noun</dt><dd>${esc(report.noun || "—")}</dd></div>` +
     `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
     `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "—"}</dd></div>` +
     `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? '<i class="hy"></i>' : ""}</dd></div>` +
-    `<div><dt>result</dt><dd>${statusWord}</dd></div>` +
+    `<div><dt>result</dt><dd>${esc(report.label)}</dd></div>` +
     `</dl></aside>`;
   stage.innerHTML = `
     <div class="weave"><div class="weave-strands">
@@ -355,6 +378,7 @@ function render(report) {
     ${verbRow}
     </div>${reading}</div>
     <p class="verdict ${esc(report.status)}">${verdictText[report.status]}</p>
+    ${labelLine(report)}
     <p class="verdict-sub">${esc(report.reason)}</p>
     ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix — unsure, not an error.</p>`}
     <p class="source-note">Rule set: ${esc(report.ruleStatus)}. Known gaps: ${esc(report.gaps)}</p>`;

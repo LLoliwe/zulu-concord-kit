@@ -1,4 +1,4 @@
-import { classes, meta } from "./core.js";
+import { classes, meta, labelFor } from "./core.js";
 /**
  * Isigqoko strand grammar: every noun class owns one bead strand.
  * Pure, dependency-free, plain erasable TS (the build strips the types).
@@ -189,8 +189,13 @@ export function nextRound(rand, exclude) {
 export function checkAnswer(round, answer) {
   const given = answer.trim().toLowerCase();
   const right = given !== "" && given === round.expected;
+  const status = right ? "match" : "mismatch";
+  const sourced = typeof round.source === "string" && round.source.trim() !== "";
   return {
     right,
+    status,
+    label: labelFor(status),
+    labelSource: sourced ? round.source : "no rule covers this",
     expected: round.expected,
     rule: `class ${round.class} (${round.prefix}), noun "${round.noun}" (${round.gloss}) takes subject concord ${round.expected}. Draft rule.`,
     source: round.source,
@@ -416,14 +421,16 @@ function answer(form, btn) {
   updateCounters();
 
   if (feedback) {
+    const labelUrl = (result.labelSource.match(/https?:\/\/\S+/) || [])[0] ?? "";
     feedback.innerHTML =
-      `<p class="verdict ${result.right ? "match" : "mismatch"}">${result.right
+      `<p class="verdict ${result.right ? "match" : "mismatch"}">${esc(result.label)}</p>` +
+      `<p class="verdict-sub">${result.right
         ? "Iyahlangana — the bead locks onto the strand."
         : "Iyawa — the bead drops out of the belt."}</p>` +
       `<p class="verdict-sub">${hy(esc(result.rule))}</p>` +
-      (result.sourceUrl
-        ? `<p class="source-note">source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">Zulu grammar, Wikipedia</a></p>`
-        : `<p class="source-note">no source — this rule should not exist</p>`);
+      (labelUrl
+        ? `<p class="source-note">${esc(result.label)} — <a href="${esc(labelUrl)}" target="_blank" rel="noopener">rule source</a></p>`
+        : `<p class="source-note">${esc(result.label)} — no rule covers this</p>`);
   }
 
   const last = state.roundsSeen >= TOTAL_ROUNDS;
