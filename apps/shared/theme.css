@@ -106,7 +106,7 @@ button:active { transform: scale(.98); }
 .finish .belt-final svg { height: 56px; width: auto; max-width: 100%; }
 .ledger h3 { font-size: 12px; font-weight: 400; margin: 20px 0 6px; }
 .tally { list-style: none; border-top: 2px solid #000; }
-.tally li { display: grid; grid-template-columns: 32px 1fr auto 56px; align-items: center; column-gap: 12px; min-height: 44px; border-bottom: var(--hair); font-variant-numeric: tabular-nums; }
+.tally li { display: grid; grid-template-columns: 32px 1fr auto 96px; align-items: center; column-gap: 12px; min-height: 44px; border-bottom: var(--hair); font-variant-numeric: tabular-nums; }
 .tally .lg-bead { width: 22px; height: 24px; }
 .tally em { font-style: normal; font-weight: 400; margin-left: 6px; }
 .tally .tc { font-weight: 700; }
@@ -179,13 +179,14 @@ button:active { transform: scale(.98); }
 .finish { animation: rise 520ms var(--ease) 700ms backwards; }
 .tally li { animation: rise 420ms var(--ease) backwards; }
 .tally li:nth-child(1){animation-delay:1500ms}.tally li:nth-child(2){animation-delay:1650ms}.tally li:nth-child(3){animation-delay:1800ms}.tally li:nth-child(4){animation-delay:1950ms}.tally li:nth-child(5){animation-delay:2100ms}.tally li:nth-child(6){animation-delay:2250ms}.tally li:nth-child(n+7){animation-delay:2400ms}
-.late { animation: rise 420ms var(--ease) 2700ms backwards; }
+.late { animation: rise 420ms var(--ease) 4500ms backwards; }
+.finish.skip *, .finish.skip { animation: none !important; }
 .thread .bead { animation: thread-in 260ms var(--ease) backwards; }
 .locked .bead { animation: ripple 400ms var(--ease) backwards; transform-box: fill-box; transform-origin: center; }
 .drop .bead, .drop polygon { animation: rise 260ms var(--ease) backwards; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .chip.drop { animation: fade 600ms ease-out backwards; }
-.chips[data-hint] .chip { animation: fade 600ms ease-out backwards, nudge 1.4s ease-in-out 1.2s infinite; }
+.chip.hinted { animation: nudge 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
@@ -201,11 +202,12 @@ button:active { transform: scale(.98); }
   .strandline svg { height: 40px; }
 }
 @media (min-width: 980px) {
-  .drill-col { display: grid; grid-template-columns: 5fr 7fr; column-gap: 72px; grid-template-areas: "tick belt" "round belt" "chips belt" "fb belt"; align-content: start; }
+  .drill-col { display: grid; grid-template-columns: 5fr 7fr; column-gap: 72px; grid-template-areas: "tick belt" "round belt" "chips belt" "hint belt" "fb belt"; align-content: start; }
   .round-ticker { grid-area: tick; }
   .round { grid-area: round; }
   .chips { grid-area: chips; align-self: start; }
   .feedback { grid-area: fb; }
+  #hint-btn { grid-area: hint; }
   .belt-wrap { grid-area: belt; max-width: none; margin: 0; border-top: 2px solid #000; align-self: start; display: flex; flex-direction: column; gap: 8px; }
   .belt-wrap .belt svg { height: 120px; }
   .drill-col > .finish { grid-area: 1 / 1 / -1 / -1; }
@@ -214,3 +216,14 @@ button:active { transform: scale(.98); }
   :root { --pad: 16px; }
   .noun-display, .giant-input, .finish .display { font-size: 38px; }
 }
+
+button.link { background: none; color: #000; border: 0; border-radius: 0; min-height: 44px; padding: 0; font-weight: 400; font-size: 14px; text-decoration: underline; text-underline-offset: .2em; }
+button.link:hover { transform: none; }
+#hint-btn { align-self: flex-start; margin-top: 6px; }
+.tally-head { display: grid; grid-template-columns: 1fr auto 96px; column-gap: 12px; font-size: 12px; padding: 20px 0 6px; }
+.tally-head span:nth-child(n+2) { text-align: right; }
+.tally .ticks { display: flex; gap: 2px; margin-top: 3px; }
+.tally .ticks .lg-bead { width: 10px; height: 11px; }
+.tally li { padding: 6px 0; }
+.hint-tag { font-size: 11px; font-weight: 400; border: 1px solid #000; border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.bignum { min-width: 2.4ch; }

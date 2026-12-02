@@ -37,6 +37,7 @@ const state = {
   log: [],
   roundsSeen: 0,
   answered: false,
+  hinted: false,
   startedAt: Date.now(),
 };
 
@@ -98,6 +99,7 @@ function showRound(round): void {
       btn.type = "button";
       btn.className = "chip drop";
       btn.setAttribute("aria-label", `concord ${opt.form}`);
+      btn.dataset.form = opt.form;
       const bead = strandFor(opt.cls);
       btn.innerHTML =
         `<svg class="chip-bead" viewBox="0 0 30 34" aria-hidden="true">${chipBead(bead)}</svg>` +
@@ -106,9 +108,20 @@ function showRound(round): void {
       chipsEl.appendChild(btn);
     }
   }
-  if (chipsEl) { if (state.log.length === 0) chipsEl.setAttribute("data-hint", ""); else chipsEl.removeAttribute("data-hint"); }
+  state.hinted = false;
+  const hintBtn = document.getElementById("hint-btn");
+  if (hintBtn) hintBtn.hidden = false;
   if (feedback) feedback.innerHTML = "";
   updateCounters();
+}
+
+function requestHint(): void {
+  if (!chipsEl || !state.round || state.answered) return;
+  state.hinted = true;
+  const c = chipsEl.querySelector(`[data-form="${state.round.expected}"]`);
+  if (c) c.classList.add("hinted");
+  const hb = document.getElementById("hint-btn");
+  if (hb) hb.hidden = true;
 }
 
 function chipBead(strand): string {
@@ -120,13 +133,15 @@ function answer(form, btn): void {
   const round = state.round;
   if (!round || state.answered) return;
   state.answered = true;
-  if (chipsEl) chipsEl.removeAttribute("data-hint");
+  if (chipsEl) for (const b of chipsEl.querySelectorAll(".hinted")) b.classList.remove("hinted");
+  const hb = document.getElementById("hint-btn");
+  if (hb) hb.hidden = true;
   const result = checkAnswer(round, form);
   if (chipsEl) for (const b of chipsEl.querySelectorAll("button")) b.disabled = true;
   if (btn) btn.classList.add("chosen");
 
   const strand = strandFor(round.class);
-  state.log.push({ n: state.log.length + 1, noun: round.noun, gloss: round.gloss, cls: round.class, prefix: round.prefix, given: form, expected: round.expected, right: result.right, fill: beadHex(beadAt(strand, 0)), flip: strand.orientation === "down" });
+  state.log.push({ n: state.log.length + 1, noun: round.noun, gloss: round.gloss, cls: round.class, prefix: round.prefix, given: form, expected: round.expected, hinted: !!state.hinted, right: result.right, fill: beadHex(beadAt(strand, 0)), flip: strand.orientation === "down" });
   if (result.right) {
     state.streak += 1;
     // the bead is taken from the noun's own strand, at the streak position
@@ -210,17 +225,21 @@ function drawBelt(): void {
 function finishRun(): void {
   const beads = state.belt.slice();
   if (!finishEl) return;
-  const clean = new Set(state.log.map((r) => r.cls)).size - new Set(state.log.filter((r) => !r.right).map((r) => r.cls)).size;
-  const nClasses = new Set(state.log.map((r) => r.cls)).size;
+  const held = state.log.filter((r) => r.right).length;
+  let bestTag = "";
+  try {
+    const prev = localStorage.getItem("zck-best-held");
+    if (prev !== null && held > Number(prev)) bestTag = `<p class="best-tag">New best. Previous best: ${Number(prev)}.</p>`;
+    if (prev === null || held > Number(prev)) localStorage.setItem("zck-best-held", String(held));
+  } catch (_e) { /* storage unavailable: no best tag */ }
   finishEl.innerHTML =
-    `<div class="finish-head"><p class="kicker">Isigege siphelele</p>` +
-    `<h2 class="display">The belt is done.</h2>` +
-    `<p class="bignum" id="bignum" data-to="${beads.length}">${beads.length}<small>/${TOTAL_ROUNDS}</small></p>` +
-    `<p class="lede">Beads held. Every one is a concord you checked against the draft rules. Check the rules with a speaker.</p>` +
-    `<p class="best-tag">Longest run: ${state.best}. Classes clean: ${clean} of ${nClasses}.</p>` +
-    (beads.length ? `<button type="button" id="export-png" class="late">Download the belt (PNG)</button>` : ``) +
+    `<div class="finish-head"><h2 class="display">The belt is done.</h2>` +
+    `<p class="bignum" id="bignum" data-to="${held}">${held}<small>/${state.log.length}</small></p>` +
+    `<p class="lede">Beads held. Longest run ${state.best}.</p>` + bestTag +
+    `<button type="button" id="play-again" class="late">Play again</button>` +
     `</div><div class="finish-body">` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
+    `<button type="button" id="export-png" class="link">Save the belt as PNG</button>` +
     ledgerHTML() +
     `</div>`;
   countUp();
@@ -228,9 +247,18 @@ function finishRun(): void {
   for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
   if (btn) btn.addEventListener("click", () => exportBelt(beads));
+  const again = document.getElementById("play-again");
+  if (again) {
+    again.addEventListener("click", () => location.reload());
+    again.addEventListener("animationend", () => again.focus({ preventScroll: true }));
+  }
+  const skip = () => { finishEl.classList.add("skip"); const bn = document.getElementById("bignum"); if (bn && bn.firstChild) bn.firstChild.nodeValue = bn.getAttribute("data-to"); skipDone = true; if (again) again.focus({ preventScroll: true }); };
+  finishEl.addEventListener("click", skip, { once: true });
+  window.addEventListener("keydown", skip, { once: true });
   finishEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
+let skipDone = false;
 function countUp(): void {
   const el = document.getElementById("bignum");
   if (!el) return;
@@ -239,6 +267,7 @@ function countUp(): void {
   const t0 = performance.now() + 700;
   el.firstChild.nodeValue = "0";
   const tick = (now) => {
+    if (skipDone) return;
     const p = Math.min(1, Math.max(0, (now - t0) / 1100));
     el.firstChild.nodeValue = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
     if (p < 1) requestAnimationFrame(tick);
@@ -261,7 +290,7 @@ function ledgerHTML(): string {
         `<tr class="${r.right ? "ok" : "miss"}"><td class="n">${r.n}</td>` +
         `<td class="noun">${esc(r.noun)}<span class="g">${esc(r.gloss)}</span></td>` +
         `<td class="cl">class ${esc(r.cls)}</td>` +
-        `<td class="pick">${esc(r.given)}-</td>` +
+        `<td class="pick">${esc(r.given)}-${r.hinted ? " <span class=\"hint-tag\">hint</span>" : ""}</td>` +
         `<td class="rule">${r.right ? "locked" : esc(r.expected) + "-"}</td>` +
         `<td class="mk">${miniBead(r.fill, r.flip, r.right)}</td></tr>`
     )
@@ -277,41 +306,46 @@ function ledgerHTML(): string {
     .sort((a, b) => parseInt(a[0]) - parseInt(b[0]) || String(a[0]).localeCompare(String(b[0])))
     .map(([c, t]) => {
       const first = state.log.find((r) => r.cls === c);
-      const share = Math.round((100 * t.ok) / t.all);
-      return `<li>${miniBead(first.fill, first.flip, true)}<span class="tc">Class ${esc(String(c))} <em>${esc(t.prefix)}</em></span><span class="tn">${t.ok}/${t.all}</span><span class="ts">${share}%</span></li>`;
+      const share = Math.round((100 * t.all) / state.log.length);
+      const ticks = state.log.filter((r) => r.cls === c).map((r) => miniBead(r.fill, r.flip, r.right)).join("");
+      return `<li>${miniBead(first.fill, first.flip, true)}<span class="tc">Class ${esc(String(c))} <em>${esc(t.prefix)}</em><span class="ticks">${ticks}</span></span><span class="tn">${t.ok}/${t.all}</span><span class="ts">${share}%</span></li>`;
     })
     .join("");
   return (
-    `<div class="ledger"><h3 class="h-tally">By class</h3><ul class="tally">${tally}</ul>` +
+    `<div class="ledger"><div class="tally-head"><span>By class</span><span>Held</span><span>Share of run</span></div><ul class="tally">${tally}</ul>` +
     `<h3>Record</h3>` +
     `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
   );
 }
 
-function beltSVG(beads): string {
+/** One slot per recorded move, in move order. A held bead is filled; a missed move is a dashed outline. */
+function beltSVG(_beads): string {
   const narrow = typeof window !== "undefined" && window.innerWidth < 600;
-  const per = narrow ? TOTAL_ROUNDS / 2 : TOTAL_ROUNDS;
+  const total = state.log.length;
+  const per = narrow ? Math.ceil(total / 2) : total;
   let out = "";
-  for (let row = 0; row < TOTAL_ROUNDS / per; row++) {
+  for (let row = 0; row * per < total; row++) {
     let polys = "";
-    for (let k = 0; k < per; k++) {
+    for (let k = 0; k < per && row * per + k < total; k++) {
       const i = row * per + k;
-      const flip = i % 2 === 1;
-      const pts = tri(k * BW, BW, BH, flip);
-      polys += i < beads.length
-        ? `<polygon class="bead" style="animation-delay:${900 + i * 55}ms" points="${pts}" fill="${beads[i].fill}" stroke="#000000" stroke-width="1.5" vector-effect="non-scaling-stroke" />`
+      const r = state.log[i];
+      const pts = tri(k * BW, BW, BH, i % 2 === 1);
+      polys += r.right
+        ? `<polygon class="bead" style="animation-delay:${900 + i * 55}ms" points="${pts}" fill="${r.fill}" stroke="#000000" stroke-width="1.5" vector-effect="non-scaling-stroke" />`
         : `<polygon points="${pts}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
     }
-    out += `<svg viewBox="0 0 ${per * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt row ${row + 1}, ${beads.length} of ${TOTAL_ROUNDS} places filled">${polys}</svg>`;
+    out += `<svg viewBox="0 0 ${per * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="run strip row ${row + 1}: ${state.log.filter((r) => r.right).length} of ${total} moves held">${polys}</svg>`;
   }
   return out;
 }
 
-function exportBelt(beads): void {
+function exportBelt(_beads): void {
+  const log = state.log;
+  const held = log.filter((r) => r.right).length;
   const scale = 4;
-  const pad = 6 * scale;
-  const w = Math.max(beads.length, TOTAL_ROUNDS) * BW * scale + pad * 2;
-  const h = (BH + 26) * scale + pad;
+  const pad = 16 * scale;
+  const w = log.length * BW * scale + pad * 2;
+  const h = BH * scale + pad * 2 + 44 * scale;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -319,29 +353,36 @@ function exportBelt(beads): void {
   if (!ctx) return;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < beads.length; i++) {
-    const b = beads[i];
+  ctx.fillStyle = "#000000";
+  ctx.font = `700 ${12 * scale}px "Public Sans", sans-serif`;
+  ctx.fillText(`iQhoshambazo: ${held} of ${log.length} beads held`, pad, pad + 10 * scale);
+  const top = pad + 22 * scale;
+  for (let i = 0; i < log.length; i++) {
     const x = i * BW * scale + pad;
+    const flip = i % 2 === 1;
+    const y0 = top + (flip ? 0 : BH * scale);
+    const yTip = top + (flip ? BH * scale : 0);
     ctx.beginPath();
-    if (b.flip) {
-      ctx.moveTo(x, pad);
-      ctx.lineTo(x + (BW / 2) * scale, BH * scale + pad);
-      ctx.lineTo(x + BW * scale, pad);
-    } else {
-      ctx.moveTo(x, BH * scale + pad);
-      ctx.lineTo(x + (BW / 2) * scale, pad);
-      ctx.lineTo(x + BW * scale, BH * scale + pad);
-    }
+    ctx.moveTo(x, y0);
+    ctx.lineTo(x + (BW / 2) * scale, yTip);
+    ctx.lineTo(x + BW * scale, y0);
     ctx.closePath();
-    ctx.fillStyle = b.fill;
-    ctx.fill();
-    ctx.lineWidth = 2 * scale;
     ctx.strokeStyle = "#000000";
+    if (log[i].right) {
+      ctx.fillStyle = log[i].fill;
+      ctx.fill();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1.5 * scale;
+    } else {
+      ctx.setLineDash([5 * scale, 4 * scale]);
+      ctx.lineWidth = 2 * scale;
+    }
     ctx.stroke();
   }
+  ctx.setLineDash([]);
   ctx.fillStyle = "#000000";
-  ctx.font = `bold ${7 * scale}px sans-serif`;
-  ctx.fillText("isigege, iQhoshambazo belt. Draft rules, not speaker-checked.", pad, (BH + 16) * scale + pad);
+  ctx.font = `400 ${8 * scale}px "Public Sans", sans-serif`;
+  ctx.fillText("Draft rules, not checked by a speaker. Dashed = missed move.", pad, top + BH * scale + 16 * scale);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
