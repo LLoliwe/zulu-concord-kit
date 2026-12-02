@@ -144,7 +144,7 @@ function generate(): void {
   }
   const css = readFileSync(join(dist, "umlungisi", "theme.css"), "utf8");
   if (/url\(\s*["']?https?:/.test(css)) throw new Error("build-apps: theme.css requests an external URL");
-  if (!/fonts\/public-sans-latin-wght-normal\.woff2/.test(css)) {
+  if (!/fonts\/host-grotesk-vf\.woff2/.test(css)) {
     throw new Error("build-apps: theme.css does not use the self-hosted display font");
   }
   console.log("build-apps: self-check ok (API complete, no .ts imports, theme+fonts local, beads bundled)");

@@ -23,7 +23,7 @@ A small, honest toolkit for isiZulu subject-concord agreement. Concord rules liv
 Kiro Web needs a paid plan, so the build used Kiro CLI (chat, non-interactive) on free access. Kiro generated the rules schema, the two apps and the tests; steering/spec files are in /.kiro (design.md holds the visual rules). I did not take its output on trust: screenshots found ink-on-ink buttons, paper-on-paper labels, a grid bug and a module that failed to parse, and those were fixed by hand and re-tested. Kiro credit use is UNVERIFIED (usage page showed 0/50, grant not yet redeemed). Do not claim credits used.
 
 ## Built with
-TypeScript, plain JS modules, Node test runner, Public Sans (OFL), Kiro CLI.
+TypeScript, plain JS modules, Node test runner, Host Grotesk and Public Sans (OFL), Kiro CLI.
 
 ## Links (fill after owner approval)
 - Repo: TBD (public + licence + /.kiro not gitignored)

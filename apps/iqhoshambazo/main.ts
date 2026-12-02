@@ -112,6 +112,7 @@ function showRound(round): void {
   const hintBtn = document.getElementById("hint-btn");
   if (hintBtn) hintBtn.hidden = false;
   if (feedback) feedback.innerHTML = "";
+  drawBelt();
   updateCounters();
 }
 
@@ -138,7 +139,7 @@ function answer(form, btn): void {
   if (hb) hb.hidden = true;
   const result = checkAnswer(round, form);
   if (chipsEl) for (const b of chipsEl.querySelectorAll("button")) b.disabled = true;
-  if (btn) btn.classList.add("chosen");
+  if (btn) btn.classList.add("chosen", result.right ? "chosen-right" : "chosen-wrong");
 
   const strand = strandFor(round.class);
   state.log.push({ n: state.log.length + 1, noun: round.noun, gloss: round.gloss, cls: round.class, prefix: round.prefix, given: form, expected: round.expected, hinted: !!state.hinted, right: result.right, fill: beadHex(beadAt(strand, 0)), flip: strand.orientation === "down" });
