@@ -203,6 +203,52 @@ export function ruleSetStatus() {
 }
 
 /**
+ * mulberry32: small deterministic 32-bit PRNG, returns floats in [0,1).
+ * Seeded round selection uses this, never Math.random.
+ */
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * seededRounds(seed, count): the same ordered list of distinct rounds
+ * for the same seed (Fisher-Yates over allRounds, driven by mulberry32).
+ */
+export function seededRounds(seed, count) {
+  const rounds = allRounds().slice();
+  const rand = mulberry32(seed);
+  for (let i = rounds.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = rounds[i];
+    rounds[i] = rounds[j];
+    rounds[j] = tmp;
+  }
+  return rounds.slice(0, Math.max(0, Math.min(count, rounds.length)));
+}
+
+/**
+ * parseChallengeHash(hash): "#c=<positive integer>" -> the seed number.
+ * Anything else (garbage, negatives, decimals, other keys) -> null, and
+ * the app falls back to a fresh random seed.
+ */
+export function parseChallengeHash(hash) {
+  const m = /^#c=(\d+)$/.exec(hash);
+  if (!m) return null;
+  const n = Number(m[1]);
+  // positive integer, within a sane 32-bit range
+  if (!Number.isSafeInteger(n) || n <= 0 || n > 2147483646) return null;
+  return n;
+}
+
+
+/**
  * iQhoshambazo DOM wiring, Isigqoko redesign.
  * Grammar comes from core/ via logic.ts only; strands from shared beads.ts
  * (bundled ahead of this file, no import needed).
@@ -242,6 +288,11 @@ const state = {
   hinted: false,
   startedAt: Date.now(),
 };
+
+/** The run's seed: from the "#c=<seed>" hash, or fresh random. */
+let runSeed = 0;
+/** The ten rounds of this run, fixed by the seed. */
+let runRounds = [];
 
 function hy(s) {
   return s.replace(/-/g, '<i class="hy"></i>');
@@ -377,6 +428,13 @@ function answer(form, btn) {
 
   const last = state.roundsSeen >= TOTAL_ROUNDS;
   if (feedback) {
+    // handoff: check this round's noun as a full phrase in uMlungisi
+    const check = document.createElement("a");
+    check.className = "pill-link";
+    check.href = `../umlungisi/index.html?noun=${encodeURIComponent(round.noun)}`;
+    check.textContent = "Check a phrase";
+    feedback.appendChild(check);
+
     const next = document.createElement("button");
     next.type = "button";
     next.id = "next-round";
@@ -386,7 +444,8 @@ function answer(form, btn) {
         finishRun();
       } else {
         state.roundNo += 1;
-        showRound(nextRound(Math.random(), round.noun));
+        const r = runRounds[state.roundNo - 1];
+        if (r) showRound(r);
       }
     });
     feedback.appendChild(next);
@@ -470,6 +529,11 @@ function finishRun() {
     `<div class="finish-head"><h2 class="display">The belt is done.</h2>` +
     `<p class="bignum" id="bignum" data-to="${held}">${held}<small>/${state.log.length}</small></p>` +
     `<p class="lede">Beads held. Longest run ${state.best}.</p>` + bestTag +
+    `<p class="challenge-seed">Can you match my ten? #${runSeed}</p>` +
+    `<div class="copy-row">` +
+    `<button type="button" id="copy-link" class="pill">Copy challenge link</button>` +
+    `<span id="copy-done" class="copy-done" hidden>Copied</span>` +
+    `</div>` +
     `<button type="button" id="play-again" class="late">Play again</button>` +
     `</div><div class="finish-body">` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
@@ -481,6 +545,8 @@ function finishRun() {
   for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
   if (btn) btn.addEventListener("click", () => exportBelt(beads));
+  const copyBtn = document.getElementById("copy-link");
+  if (copyBtn) copyBtn.addEventListener("click", () => copyChallengeLink());
   const again = document.getElementById("play-again");
   if (again) {
     again.addEventListener("click", () => location.reload());
@@ -493,6 +559,40 @@ function finishRun() {
 }
 
 let skipDone = false;
+
+/** Copy the replayable challenge URL, "Copied" for 2 seconds. */
+function copyChallengeLink() {
+  const url = location.href;
+  const done = document.getElementById("copy-done");
+  const show = () => {
+    if (!done) return;
+    done.hidden = false;
+    setTimeout(() => { done.hidden = true; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(show, () => fallbackCopy(url, show));
+  } else {
+    fallbackCopy(url, show);
+  }
+}
+
+/** No clipboard API: select a readonly input and copy from it. */
+function fallbackCopy(url, show) {
+  const input = document.createElement("input");
+  input.readOnly = true;
+  input.value = url;
+  input.setAttribute("aria-hidden", "true");
+  input.style.position = "fixed";
+  input.style.left = "-9999px";
+  document.body.appendChild(input);
+  input.select();
+  input.setSelectionRange(0, url.length);
+  try {
+    if (document.execCommand("copy")) show();
+  } catch (_e) { /* copy unavailable: the URL stays in the address bar */ }
+  document.body.removeChild(input);
+}
+
 function countUp() {
   const el = document.getElementById("bignum");
   if (!el) return;
@@ -579,7 +679,7 @@ function exportBelt(_beads) {
   const scale = 4;
   const pad = 16 * scale;
   const w = log.length * BW * scale + pad * 2;
-  const h = BH * scale + pad * 2 + 44 * scale;
+  const h = BH * scale + pad * 2 + 60 * scale;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -616,7 +716,10 @@ function exportBelt(_beads) {
   ctx.setLineDash([]);
   ctx.fillStyle = "#000000";
   ctx.font = `400 ${8 * scale}px "Public Sans", sans-serif`;
-  ctx.fillText("Draft rules, not checked by a speaker. Dashed = missed move.", pad, top + BH * scale + 16 * scale);
+  const footer = "Draft rules, not checked by a speaker. Dashed = missed move.";
+  ctx.fillText(footer, pad, top + BH * scale + 16 * scale);
+  ctx.font = `700 ${9 * scale}px "Public Sans", sans-serif`;
+  ctx.fillText(`Can you match my ten? #${runSeed}`, pad, top + BH * scale + 32 * scale);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -631,9 +734,20 @@ function exportBelt(_beads) {
 if (chipsEl && question) {
   const statusEl = document.getElementById("rule-status");
   if (statusEl) statusEl.textContent = ruleSetStatus();
-  // warm the rounds list once so allRounds is exercised
+  // the challenge link: a valid "#c=<seed>" hash replays exactly those
+  // rounds; a normal start picks a random seed and writes it into the URL
+  const fromHash = typeof location !== "undefined" ? parseChallengeHash(location.hash) : null;
+  if (fromHash !== null) {
+    runSeed = fromHash;
+  } else {
+    runSeed = 1 + Math.floor(Math.random() * 2147483646);
+    try {
+      history.replaceState(null, "", `#c=${runSeed}`);
+    } catch (_e) { /* no history API: the run still works, the URL just is not shareable */ }
+  }
+  runRounds = seededRounds(runSeed, TOTAL_ROUNDS);
   allRounds();
-  showRound(nextRound(Math.random()));
+  showRound(runRounds[0]);
   const round = state.round;
   if (round) renderSideBand(strandFor(round.class));
 }

@@ -91,6 +91,14 @@ button:active { transform: scale(.98); }
 .source-note { font-size: 13px; margin-top: 10px; }
 #next-round { margin-top: 16px; width: 100%; }
 
+/* challenge link + handoff pills */
+a.pill-link { display: inline-block; margin-top: 16px; background: #fff; color: #000; border: 1px solid #000; border-radius: 999px; min-height: 44px; padding: 0 22px; line-height: 44px; font-weight: 600; font-size: 15px; text-decoration: none; }
+a.pill-link:hover { transform: none; }
+.copy-row { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
+button.pill { background: #fff; color: #000; border: 1px solid #000; border-radius: 999px; min-height: 48px; padding: 0 22px; }
+.copy-done { font-size: 14px; font-weight: 600; }
+.challenge-seed { font-size: 15px; margin: 2px 0 8px; }
+
 .belt-wrap { margin-top: 24px; border-top: var(--hair); padding-top: 14px; }
 .belt svg, .belt-final svg { height: 44px; width: auto; max-width: 100%; }
 

@@ -181,6 +181,19 @@ export function analysePhrase(phrase) {
   return analyse(parts.noun, parts.verb);
 }
 
+/**
+ * nounFromSearch(search): read ?noun=<value> from a location.search
+ * string. Returns the URL-decoded noun, or null when there is no noun
+ * param (empty search, other params only, empty value).
+ */
+export function nounFromSearch(search) {
+  if (typeof search !== "string" || search.charAt(0) !== "?") return null;
+  const params = new URLSearchParams(search);
+  const noun = params.get("noun");
+  if (!noun) return null;
+  return noun;
+}
+
 /** analyse(noun, verb): everything the page shows for one check. */
 export function analyse(noun, verb) {
   const result = checkAgreement(noun, verb);
@@ -415,6 +428,14 @@ if (statusEl) statusEl.textContent = meta.status;
 
 // Run immediately so the first paint (and headless DOM dumps) show the
 // strands; the thread-in animation is CSS, keyed to insertion time.
-if (phraseInput && !phraseInput.value) phraseInput.value = "abantu bakhanya";
+// Handoff from iQhoshambazo: a ?noun= param prefills the noun, and only
+// the noun. No verb is invented, nothing beyond the honest no-verb
+// reading is auto-run.
+const handoffNoun = typeof location !== "undefined" ? nounFromSearch(location.search) : null;
+if (handoffNoun) {
+  if (phraseInput) phraseInput.value = handoffNoun;
+} else if (phraseInput && !phraseInput.value) {
+  phraseInput.value = "abantu bakhanya";
+}
 run();
 
