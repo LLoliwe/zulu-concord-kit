@@ -22,7 +22,9 @@ export type BeadColour =
   | "yellow"
   | "ink"
   | "white"
-  | "pink";
+  | "pink"
+  | "orange"
+  | "teal";
 export type Rhythm = "ab" | "aab" | "abb" | "aabb";
 
 export type Strand = {
@@ -47,16 +49,18 @@ export const BEAD_HEX: Record<BeadColour, string> = {
   yellow: "#F2B705",
   ink: "#000000",
   white: "#FFFFFF",
-  pink: "#E899B4",
+  pink: "#C2185B",
+  orange: "#E8590C",
+  teal: "#007C89",
 };
 
 const PAIRS: [BeadColour, BeadColour][] = [
   ["royal", "white"],
   ["signal", "ink"],
   ["green", "yellow"],
-  ["royal", "yellow"],
-  ["signal", "white"],
-  ["green", "ink"],
+  ["teal", "yellow"],
+  ["orange", "ink"],
+  ["green", "orange"],
   ["ink", "white"],
   ["pink", "ink"],
 ];

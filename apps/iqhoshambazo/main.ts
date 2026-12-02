@@ -209,13 +209,16 @@ function finishRun(): void {
 }
 
 function beltSVG(beads): string {
-  if (beads.length === 0) return `<p class="belt-empty">The belt is empty. Reload to try again.</p>`;
   let polys = "";
-  for (let i = 0; i < beads.length; i++) {
-    const b = beads[i];
-    polys += `<polygon class="bead" points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
+  for (let i = 0; i < TOTAL_ROUNDS; i++) {
+    const pts = tri(i * BW, BW, BH, i % 2 === 1);
+    if (i < beads.length) {
+      polys += `<polygon class="bead" points="${tri(i * BW, BW, BH, beads[i].flip)}" fill="${beads[i].fill}" />`;
+    } else {
+      polys += `<polygon points="${pts}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
+    }
   }
-  return `<svg viewBox="0 0 ${beads.length * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt, ${beads.length} beads">${polys}</svg>`;
+  return `<svg viewBox="0 0 ${TOTAL_ROUNDS * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt, ${beads.length} of ${TOTAL_ROUNDS} places filled">${polys}</svg>`;
 }
 
 function exportBelt(beads): void {

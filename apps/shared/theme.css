@@ -43,7 +43,9 @@
   --bead-green: #00743f;
   --bead-yellow: #f2b705;
   --bead-white: #ffffff;
-  --bead-pink: #e899b4;
+  --bead-pink: #c2185b;
+  --bead-orange: #e8590c;
+  --bead-teal: #007c89;
   --rule: 2px solid var(--ink);
   --display: "Bricolage Grotesque", "Public Sans", sans-serif;
   --text: "Public Sans", "Bricolage Grotesque", sans-serif;
@@ -518,3 +520,14 @@ h1.display {
 .shell { grid-template-rows: auto 1fr; }
 .shell > .strand-band { align-self: start; }
 .belt svg polygon[stroke-dasharray] { vector-effect: non-scaling-stroke; }
+
+@media (min-width: 980px) {
+  .finish { display: grid; grid-template-columns: 1fr 2fr; column-gap: 3rem; align-items: end; }
+  .finish h2 { grid-column: 1 / -1; }
+  .finish .finish-score { grid-column: 1; grid-row: 2; font-size: clamp(9rem, 16vw, 16rem); }
+  .finish .verdict-sub { grid-column: 1; grid-row: 3; }
+  .finish .belt-final { grid-column: 2; grid-row: 2 / 4; align-self: stretch; height: auto; display: flex; align-items: center; }
+  .finish .belt-final svg { height: auto; width: 100%; }
+  .finish #export-png { grid-column: 1 / -1; justify-self: start; margin-top: 1.5rem; }
+}
+@media (max-width: 979px) { .shell { min-height: 0; } }
