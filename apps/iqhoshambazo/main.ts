@@ -15,14 +15,25 @@ const beltCount = document.getElementById("belt-count");
 
 const TOTAL_ROUNDS = 10;
 const BW = 26;
-const BH = 22;
+const BH = 40; // tall triangles: the strand is the hero, not a trim
+
+/** One triangle: points for a bead of width w, height h at x, up or down. */
+function tri(x: number, w: number, h: number, flip: boolean): string {
+  const y0 = flip ? 0 : h;
+  const yTip = flip ? h : 0;
+  return `${x},${y0} ${x + w / 2},${yTip} ${x + w},${y0}`;
+}
+
+function makeBelt(): { fill: string; flip: boolean }[] {
+  return [];
+}
 
 const state = {
   round: null,
   roundNo: 1,
   streak: 0,
   best: 0,
-  belt: [] as { fill: string; flip: boolean }[],
+  belt: makeBelt(),
   roundsSeen: 0,
   answered: false,
   startedAt: Date.now(),
@@ -37,11 +48,9 @@ function polysFor(strand, count, flip): string {
   let out = "";
   for (let i = 0; i < row.length; i++) {
     const b = row[i];
-    const y0 = b.flip ? 0 : 22;
-    const yTip = b.flip ? 22 : 0;
     out +=
-      `<polygon class="bead" style="animation-delay:${(i * 30) % 360}ms" ` +
-      `points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+      `<polygon class="bead" style="animation-delay:${(i * 40) % 480}ms" ` +
+      `points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
   }
   return out;
 }
@@ -91,7 +100,7 @@ function showRound(round): void {
       btn.setAttribute("aria-label", `concord ${opt.form}`);
       const bead = strandFor(opt.cls);
       btn.innerHTML =
-        `<svg class="chip-bead" viewBox="0 0 30 26" aria-hidden="true">${chipBead(bead)}</svg>` +
+        `<svg class="chip-bead" viewBox="0 0 30 34" aria-hidden="true">${chipBead(bead)}</svg>` +
         `<span><span class="chip-form">${esc(opt.form)}-</span><br><span class="chip-sub">bead</span></span>`;
       btn.addEventListener("click", () => answer(opt.form, btn));
       chipsEl.appendChild(btn);
@@ -103,9 +112,7 @@ function showRound(round): void {
 
 function chipBead(strand): string {
   const c = strandRow(strand, 1)[0];
-  const y0 = c.flip ? 0 : 26;
-  const yTip = c.flip ? 26 : 0;
-  return `<polygon points="3,${y0} 15,${yTip} 27,${y0}" fill="${c.flip ? "#FFFFFF" : c.fill}" stroke="#15110E" stroke-width="2" />`;
+  return `<polygon points="${tri(3, 24, 34, c.flip)}" fill="${c.fill}" stroke="#15110E" stroke-width="2" />`;
 }
 
 function answer(form, btn): void {
@@ -175,14 +182,12 @@ function drawBelt(): void {
   let polys = "";
   for (let i = 0; i < n; i++) {
     const b = state.belt[i];
-    const y0 = b.flip ? 0 : 22;
-    const yTip = b.flip ? 22 : 0;
     polys +=
       `<polygon class="bead" style="animation-delay:${i * 40}ms" ` +
-      `points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+      `points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
   }
   beltEl.innerHTML =
-    `<svg viewBox="0 0 ${n * BW} ${BH}" preserveAspectRatio="xMidYMin meet" class="drop" aria-label="belt with ${n} beads">${polys}</svg>`;
+    `<svg viewBox="0 0 ${n * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="drop" aria-label="belt with ${n} beads">${polys}</svg>`;
 }
 
 /** The finished belt: drawn from the real answers, exported as PNG. */
@@ -206,11 +211,9 @@ function beltSVG(beads): string {
   let polys = "";
   for (let i = 0; i < beads.length; i++) {
     const b = beads[i];
-    const y0 = b.flip ? 0 : 22;
-    const yTip = b.flip ? 22 : 0;
-    polys += `<polygon class="bead" points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+    polys += `<polygon class="bead" points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
   }
-  return `<svg viewBox="0 0 ${beads.length * BW} ${BH}" preserveAspectRatio="xMidYMin meet" class="locked" aria-label="finished belt, ${beads.length} beads">${polys}</svg>`;
+  return `<svg viewBox="0 0 ${beads.length * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt, ${beads.length} beads">${polys}</svg>`;
 }
 
 function exportBelt(beads): void {
@@ -264,4 +267,31 @@ if (chipsEl && question) {
   // warm the rounds list once so allRounds is exercised
   allRounds();
   showRound(nextRound(Math.random()));
+  const round = state.round;
+  if (round) renderSideBand(strandFor(round.class));
+}
+
+/** The structural band: full-height triangles from the round's own strand. */
+function renderSideBand(strand): void {
+  const sideBand = document.getElementById("side-band");
+  if (!sideBand) return;
+  const rows = 14;
+  let v = "";
+  for (let i = 0; i < rows * 2; i++) {
+    const fill = beadHex(beadAt(strand, i));
+    const col = i % 2;
+    const x = col * 120;
+    const y = Math.floor(i / 2) * 104;
+    const flip = (strand.orientation === "down") !== (col === 1);
+    v += `<polygon points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+  }
+  const n = 18;
+  let h = "";
+  for (let i = 0; i < n; i++) {
+    const fill = beadHex(beadAt(strand, i));
+    h += `<polygon points="${tri(i * 60, 60, 48, strand.orientation === "down")}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+  }
+  sideBand.innerHTML =
+    `<svg class="band-v" viewBox="0 0 240 ${rows * 104}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">${v}</svg>` +
+    `<svg class="band-h" viewBox="0 0 ${n * 60} 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${h}</svg>`;
 }

@@ -1,60 +1,72 @@
 /**
  * uMlungisi DOM wiring, Isigqoko redesign.
- * All grammar comes from core/ via logic.ts; strands from shared beads.ts
- * (bundled ahead of this file, no import needed).
+ * One giant phrase input ("abantu bakhanya"); the split happens in
+ * logic.ts, the strands are the hero, and the verdict is the strand
+ * joined, broken, or hollow. Grammar comes from core/ via logic.ts;
+ * strands from shared beads.ts (bundled ahead, no import needed).
  */
-import { analyse } from "./logic.ts";
+import { analysePhrase } from "./logic.ts";
 import { classes, meta } from "../../core/index.ts";
 
 const form = document.getElementById("check-form");
-const nounInput = document.getElementById("giant-noun");
-const verbInput = document.getElementById("giant-verb");
+const phraseInput = document.getElementById("giant-phrase");
 const stage = document.getElementById("stage");
 const sideBand = document.getElementById("side-band");
 
-const BW = 26; // bead width in viewBox units
-const BH = 22;
+const BW = 34; // bead width in viewBox units
+const BH = 72; // tall triangles: the strand is the hero, not a trim
 
 function esc(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function value(el): string {
   return el && el.value ? el.value : "";
 }
 
+/** One triangle: points for a bead of width w, height h at x, up or down. */
+function tri(x: number, w: number, h: number, flip: boolean): string {
+  const y0 = flip ? 0 : h;
+  const yTip = flip ? h : 0;
+  return `${x},${y0} ${x + w / 2},${yTip} ${x + w},${y0}`;
+}
+
 /**
  * Build one strand row as inline SVG markup.
  * opts: count (beads), flip (invert orientation = broken strand),
- * animate ("thread" | "lock" | "snap" | none), gapAt (index to skip).
+ * animate ("thread" | "locked" | "snapped"), gapAt (index to skip),
+ * hollow (unsure: unfilled, dashed outline instead of a verdict),
+ * delay (base ms before the first bead threads).
  */
 function strandSVG(strand, opts): string {
-  const count = opts.count || 20;
+  const count = opts.count || 16;
   const flip = !!opts.flip;
+  const hollow = !!opts.hollow;
   const gapAt = typeof opts.gapAt === "number" ? opts.gapAt : -1;
+  const delay = opts.delay || 0;
   const row = strandRow(strand, count, flip);
   let polys = "";
   for (let i = 0; i < row.length; i++) {
+    const style = ` style="animation-delay:${(delay + i * 40) % 640}ms"`;
     if (i === gapAt) {
-      // visible gap: outline-only ghost bead
+      // visible gap: a dashed ghost bead where the weave should be
       polys +=
-        `<polygon class="bead" points="${i * BW},22 ${i * BW + BW / 2},22 ${i * BW + BW},22" fill="none" />` +
-        `<polygon points="${i * BW + 3},${21} ${i * BW + BW / 2},4 ${i * BW + BW - 3},21" fill="none" stroke="#15110E" stroke-width="1" stroke-dasharray="3 3" />`;
+        `<polygon class="bead"${style} points="${tri(i * BW + 2, BW - 4, BH, row[i].flip)}" fill="none" ` +
+        `stroke="#15110E" stroke-width="2" stroke-dasharray="6 6" />`;
       continue;
     }
     const b = row[i];
-    const y0 = b.flip ? 0 : 22;
-    const yTip = b.flip ? 22 : 0;
+    if (hollow) {
+      polys +=
+        `<polygon class="bead hollow"${style} points="${tri(i * BW, BW, BH, b.flip)}" fill="none" ` +
+        `stroke="#15110E" stroke-width="3" stroke-dasharray="8 6" />`;
+      continue;
+    }
     polys +=
-      `<polygon class="bead" style="animation-delay:${(i * 32) % 400}ms" ` +
-      `points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+      `<polygon class="bead"${style} points="${tri(i * BW, BW, BH, b.flip)}" fill="${b.fill}" />`;
   }
   const cls = opts.animate ? `thread ${opts.animate}` : "";
-  return `<svg viewBox="0 0 ${count * BW} ${BH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(strandLabel(strand))}">${polys}</svg>`;
-}
-
-function miniStrand(strand): string {
-  return strandSVG(strand, { count: 6 });
+  return `<svg viewBox="0 0 ${count * BW} ${BH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(strandLabel(strand))}" class="${cls}">${polys}</svg>`;
 }
 
 /** The class whose subject concord is the one found in the verb. */
@@ -67,7 +79,7 @@ function classOfConcord(concord): string | null {
 const verdictText = {
   match: "Zihlangana — the strands lock.",
   mismatch: "Awehlangani — the strands snap out of phase.",
-  unsure: "Asiqiniseki — v0 cannot judge this one.",
+  unsure: "Asiqiniseki — a hollow bead: v0 cannot judge this one.",
 };
 
 function render(report): void {
@@ -84,13 +96,12 @@ function render(report): void {
     report.status === "match";
 
   const cs = report.candidates
-    .map((c, i) => {
+    .map((c) => {
       const rule = classes.find((k) => k.class === c.class);
-      const st = strandFor(c.class);
       return (
         `<li>` +
-        `<svg class="mini-strand" viewBox="0 0 ${6 * BW} ${BH}" aria-hidden="true">` +
-        miniPolys(st) +
+        `<svg class="mini-strand" viewBox="0 0 ${6 * 20} ${34}" aria-hidden="true">` +
+        miniPolys(strandFor(c.class)) +
         `</svg>` +
         `<span class="cls">class ${esc(c.class)}${rule ? " · " + esc(rule.prefix_full) : ""}</span>` +
         `<span class="form">${esc(c.subjectConcord)}-</span>` +
@@ -102,23 +113,25 @@ function render(report): void {
     })
     .join("");
 
+  // unsure: the noun's strand threads, but hollow (no claim of a verdict)
   const nounRow = nounStrand
-    ? `<div class="strandline"><span class="strand-label">noun strand — ${esc(report.noun || "—")} (class ${esc(nounClass)})</span>${strandSVG(nounStrand, { count: 18, animate: "thread" })}</div>`
+    ? `<div class="strandline"><span class="strand-label">${esc(report.noun || "—")} · class ${esc(nounClass)}</span>${strandSVG(nounStrand, { count: 16, animate: "thread", hollow: report.status === "unsure" })}</div>`
     : "";
   const verbRow = verbStrand
-    ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">verb strand — concord ${esc(report.concord)} (class ${esc(verbClass)})</span>${strandSVG(verbStrand, { count: 18, flip: !sameStrand, gapAt: sameStrand ? -1 : 4, animate: sameStrand ? "locked" : "snapped" })}</div>`
+    ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}- · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
   stage.innerHTML = `
     ${nounRow}
-    <div class="lockbar ${sameStrand ? "locked" : report.status === "mismatch" ? "snapped" : ""}"></div>
+    <div class="lockbar ${sameStrand ? "locked" : report.status === "mismatch" ? "snapped" : "hollow"}"></div>
     ${verbRow}
     <p class="verdict ${esc(report.status)}">${verdictText[report.status]}</p>
     <p class="verdict-sub">${esc(report.reason)}</p>
     ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix — unsure, not an error.</p>`}
     <p class="source-note">Rule set: ${esc(report.ruleStatus)}. Known gaps: ${esc(report.gaps)}</p>`;
   stage.hidden = false;
-  if (sameStrand && nounStrand) renderSideBand(nounStrand);
+  // the structural band takes the noun's strand; fall back to class 15 (uku-)
+  renderSideBand(nounStrand ?? strandFor("15"));
 }
 
 function miniPolys(strand): string {
@@ -126,35 +139,65 @@ function miniPolys(strand): string {
   let out = "";
   for (let i = 0; i < row.length; i++) {
     const b = row[i];
-    const y0 = b.flip ? 0 : 22;
-    const yTip = b.flip ? 22 : 0;
-    out += `<polygon points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" stroke="#15110E" stroke-width="2" />`;
+    out += `<polygon points="${tri(i * 20, 20, 34, b.flip)}" fill="${b.fill}" stroke="#15110E" stroke-width="2" />`;
   }
   return out;
 }
 
-/** The structural band: the noun's strand runs full height on desktop. */
+/**
+ * The structural band, the beadwork itself.
+ * Desktop: a full-height woven column of big triangles (two
+ * interlocking columns) down the right edge, drawn from the strand's
+ * own colours and rhythm. Mobile: a thick horizontal band of the same
+ * big triangles, placed directly under the masthead.
+ */
 function renderSideBand(strand): void {
   if (!sideBand) return;
-  const count = 16;
-  const row = strandRow(strand, count);
-  let polys = "";
-  for (let i = 0; i < count; i++) {
-    const b = row[i];
-    polys += `<polygon points="0,${i * 60} 60,${i * 60 + 30} 0,${i * 60 + 60}" fill="${b.flip ? "#FFFFFF" : b.fill}" stroke="#15110E" stroke-width="2" transform="translate(30, ${i * 8})" />`;
+  // vertical weave: two interlocking columns, triangles 130 wide, 112 tall
+  const rows = 24;
+  const colW = 130;
+  const rowH = 112;
+  let v = "";
+  for (let i = 0; i < rows; i++) {
+    for (let col = 0; col < 2; col++) {
+      const idx = i * 2 + col;
+      const fill = beadHex(beadAt(strand, idx));
+      const flip = (strand.orientation === "down") !== (col === 1);
+      v += `<polygon points="${tri(col * colW, colW, rowH, flip)}" transform="translate(0 ${i * rowH})" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+    }
   }
-  sideBand.innerHTML = `<svg viewBox="0 0 90 ${count * 68 + 40}" width="90" preserveAspectRatio="xMidYMin meet" style="height:100%">${polys}</svg>`;
+  // horizontal band: big triangles, 84 wide, 112 tall, edge to edge
+  const n = 8;
+  let h = "";
+  for (let i = 0; i < n; i++) {
+    const fill = beadHex(beadAt(strand, i));
+    h += `<polygon points="${tri(i * 84, 84, 112, strand.orientation === "down")}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+  }
+  sideBand.innerHTML =
+    `<svg class="band-v" viewBox="0 0 ${2 * colW} ${rows * rowH}" preserveAspectRatio="xMidYMin slice" ` +
+    `aria-hidden="true" focusable="false">${v}</svg>` +
+    `<svg class="band-h" viewBox="0 0 ${n * 84} 112" preserveAspectRatio="xMidYMid slice" ` +
+    `aria-hidden="true" focusable="false">${h}</svg>`;
 }
 
-if (form && nounInput && verbInput) {
+function run(): void {
+  const report = analysePhrase(value(phraseInput));
+  render(report);
+}
+
+if (form && phraseInput) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    render(analyse(value(nounInput), value(verbInput)));
+    run();
   });
+  // beads live as the user types
+  phraseInput.addEventListener("input", run);
 }
 
 const statusEl = document.getElementById("rule-status");
 if (statusEl) statusEl.textContent = meta.status;
 
-// Idle band before any check: a neutral strand from class 15 (uku-).
-renderSideBand(strandFor("15"));
+// Run immediately so the first paint (and headless DOM dumps) show the
+// strands; the thread-in animation is CSS, keyed to insertion time.
+if (phraseInput && !phraseInput.value) phraseInput.value = "abantu bakhanya";
+run();

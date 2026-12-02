@@ -5,6 +5,7 @@
  * Never hand edit dist/.
  */
 import { copyFileSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -32,7 +33,10 @@ export function stripTypes(src: string): string {
     let s = line;
     s = s.replace(/\s+as\s+const\b/g, "");
     s = s.replace(/new (Map|Set)<[^>]*>/g, "new $1");
-    s = s.replace(/^(\s*(?:export\s+)?(?:async\s+)?function\s+\w+\([^)]*\))\s*:\s*[^\s{].*\{$/, "$1 {");
+    // Return type on a signature line: covers both plain names and
+    // object-literal / array types (`: { a: X }[] {`). The signature
+    // must keep its opening brace.
+    s = s.replace(/^(\s*(?:export\s+)?(?:async\s+)?function\s+\w+\([^)]*\))\s*:\s*.*\{$/, "$1 {");
     if (/^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\(/.test(s)) {
       s = s.replace(/(\(|,\s*)([A-Za-z_$][\w$]*)\s*:\s*[^,)=]+/g, "$1$2");
     }
@@ -72,14 +76,15 @@ function buildMain(app: string): string {
   const sources = ["logic.ts", "main.ts"].map((f) =>
     collapseImports(readFileSync(join(repoRoot, "apps", app, f), "utf8"))
   );
-  const imports = [
-    ...new Set(
-      sources
-        .map((s) => s.match(/import\s*\{([^}]*)\}\s*from\s*["']\.\.\/\.\.\/core\/index\.ts["'];?/))
-        .filter(Boolean)
-        .map((m) => `import {${m![1]}} from "./core.js";`)
-    ),
-  ];
+  // Merge every name imported from core across the app's files into ONE
+  // import line: two separate lines would redeclare shared identifiers
+  // (e.g. `meta`) and the whole module would fail to parse.
+  const names = new Set<string>();
+  for (const s of sources) {
+    const m = s.match(/import\s*\{([^}]*)\}\s*from\s*["']\.\.\/\.\.\/core\/index\.ts["'];?/);
+    if (m) for (const n of m[1].split(",")) { const t = n.trim(); if (t) names.add(t); }
+  }
+  const imports = [`import { ${[...names].join(", ")} } from "./core.js";`];
   const bodies = [shared, ...sources]
     .map((s) => bare(stripTypes(s)))
     .join("\n");

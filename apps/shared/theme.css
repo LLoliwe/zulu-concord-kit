@@ -138,6 +138,41 @@ svg { display: block; }
 }
 .main-col { padding: 1.25rem 1rem 3rem; }
 
+/* ---------- structural bead band ----------
+   Desktop: a full-height column of large triangles on the right edge.
+   Mobile: a horizontal strip of large triangles under the content.
+   Both are drawn by renderSideBand() from the noun's own strand. */
+
+.strand-band {
+  background: var(--paper-deep);
+  border-top: var(--rule);
+  min-height: 48px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.strand-band .band-v { display: none; }
+.strand-band .band-h {
+  display: block;
+  width: 100%;
+  height: 48px;
+  flex: none;
+}
+@media (min-width: 980px) {
+  .strand-band {
+    border-top: none;
+    display: block;
+    min-height: 0;
+  }
+  .strand-band .band-h { display: none; }
+  .strand-band .band-v {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+}
+
 /* ---------- type ---------- */
 
 .display {
