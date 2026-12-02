@@ -208,13 +208,20 @@ function drawBelt(): void {
 function finishRun(): void {
   const beads = state.belt.slice();
   if (!finishEl) return;
+  const clean = new Set(state.log.map((r) => r.cls)).size - new Set(state.log.filter((r) => !r.right).map((r) => r.cls)).size;
+  const nClasses = new Set(state.log.map((r) => r.cls)).size;
   finishEl.innerHTML =
-    `<h2 class="display">Isigege siphelele — the belt is done.</h2>` +
-    `<p class="finish-score">${beads.length}<span>/${TOTAL_ROUNDS}</span></p><p class="verdict-sub">beads held. Most correct in a row: ${state.best}. ` +
-    `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
+    `<div class="finish-head"><p class="kicker">Isigege siphelele</p>` +
+    `<h2 class="display">${beads.length} of ${TOTAL_ROUNDS} beads held.</h2>` +
+    `<p class="lede">Every bead is a concord you checked against the draft rules. Keep the belt, and check the rules with a speaker.</p>` +
+    (beads.length ? `<button type="button" id="export-png">Download the belt (PNG)</button>` : ``) +
+    `</div><div class="finish-body">` +
+    `<dl class="numerals"><div><dt>Beads held</dt><dd>${beads.length}<small>/${TOTAL_ROUNDS}</small></dd></div>` +
+    `<div><dt>Longest run</dt><dd>${state.best}</dd></div>` +
+    `<div><dt>Classes clean</dt><dd>${clean}<small>/${nClasses}</small></dd></div></dl>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
     ledgerHTML() +
-    (beads.length ? `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>` : ``);
+    `</div>`;
   finishEl.hidden = false;
   for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
@@ -251,12 +258,16 @@ function ledgerHTML(): string {
   }
   const tally = [...by.entries()]
     .sort((a, b) => parseInt(a[0]) - parseInt(b[0]) || String(a[0]).localeCompare(String(b[0])))
-    .map(([c, t]) => `<li><b>${esc(String(c))}</b> <span>${esc(t.prefix)}</span> ${t.ok}/${t.all}</li>`)
+    .map(([c, t]) => {
+      const first = state.log.find((r) => r.cls === c);
+      const share = Math.round((100 * t.ok) / t.all);
+      return `<li>${miniBead(first.fill, first.flip, true)}<span class="tc">Class ${esc(String(c))} <em>${esc(t.prefix)}</em></span><span class="tn">${t.ok}/${t.all}</span><span class="ts">${share}%</span></li>`;
+    })
     .join("");
   return (
-    `<div class="ledger"><h3>Irekhodi — the record</h3>` +
-    `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table>` +
-    `<h3>Class tally</h3><ul class="tally">${tally}</ul></div>`
+    `<div class="ledger"><h3 class="h-tally">By class</h3><ul class="tally">${tally}</ul>` +
+    `<h3>Record</h3>` +
+    `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
   );
 }
 
