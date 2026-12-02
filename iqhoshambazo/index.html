@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>iQhoshambazo — thread the concord, build the belt</title>
+  <link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+  <header class="masthead">
+    <span class="wordmark">iQhoshambazo</span>
+    <nav aria-label="apps"><a href="../umlungisi/index.html">uMlungisi</a></nav>
+  </header>
+
+  <div class="shell">
+    <aside class="strand-band" aria-hidden="true" id="side-band"></aside>
+
+    <main class="main-col drill-col">
+      <p class="round-ticker" id="round-ticker">round 1 of 10</p>
+
+      <section id="question" class="round" aria-live="polite"></section>
+
+      <div id="chips" class="chips" role="group" aria-label="concord beads"></div>
+
+      <button type="button" id="hint-btn" class="link">Hint</button>
+
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+
+      <div class="belt-wrap" id="belt-wrap">
+        <div class="belt-head"><span>Belt</span><span id="belt-count"></span></div>
+        <div id="belt" class="belt" aria-label="isigege — the belt"></div>
+        <ol id="moves" class="moves" aria-label="moves so far"></ol>
+      </div>
+
+      <section id="finish" class="finish" hidden></section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>Draft rules from cited grammars. Not yet checked by a first-language speaker. Use with a teacher.</p>
+    <p>In Zulu beadwork, colour meanings differ by region and maker — the palette and the triangle
+    grammar here are a visual system only, never a code.
+    Sources: <a href="https://collections.museumsvictoria.com.au/articles/16600" target="_blank" rel="noopener">Museums Victoria, article 16600</a>;
+    <a href="https://www.horniman.ac.uk/object/HC.1999.1024/" target="_blank" rel="noopener">Horniman Museum, object HC.1999.1024</a>;
+    <a href="https://www.missionsmuseum.de/en/museum/special-exhibition/archive/translate-to-en-perlenarbeiten-der-zulu" target="_blank" rel="noopener">Missions Museum, Zulu beadwork</a>.</p>
+    <p>Township varieties such as isiTsotsi and tsotsitaal are studied separately: see
+    <a href="https://doi.org/10.2989/16073610509486392" target="_blank" rel="noopener">Rudwick 2005</a> and
+    <a href="https://doi.org/10.1353/anl.2014.0018" target="_blank" rel="noopener">Brookes 2014</a> (abstracts read, not the full papers).
+    This kit teaches the standard concord rule only and contains no kasi forms.</p>
+    <p class="sources">Rule set status: <span id="rule-status"></span>. Fonts:
+    Host Grotesk and Public Sans, SIL OFL: <a href="./fonts/OFL-host-grotesk.txt">Host Grotesk</a>, <a href="./fonts/OFL-public-sans.txt">Public Sans</a>.</p>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
