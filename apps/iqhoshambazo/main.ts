@@ -138,7 +138,7 @@ function answer(form, btn): void {
   const round = state.round;
   if (!round || state.answered) return;
   state.answered = true;
-  if (chipsEl) for (const b of chipsEl.querySelectorAll(".hinted")) b.classList.remove("hinted");
+  if (chipsEl) for (const b of chipsEl.querySelectorAll(".chip")) { b.classList.add("still"); b.classList.remove("hinted"); }
   const hb = document.getElementById("hint-btn");
   if (hb) hb.hidden = true;
   const result = checkAnswer(round, form);
@@ -167,7 +167,7 @@ function answer(form, btn): void {
       `<p class="verdict ${result.right ? "match" : "mismatch"}">${result.right
         ? "Iyahlangana — the bead locks onto the strand."
         : "Iyawa — the bead drops out of the belt."}</p>` +
-      `<p class="verdict-sub">${esc(result.rule)}</p>` +
+      `<p class="verdict-sub">${hy(esc(result.rule))}</p>` +
       (result.sourceUrl
         ? `<p class="source-note">source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">Zulu grammar, Wikipedia</a></p>`
         : `<p class="source-note">no source — this rule should not exist</p>`);
@@ -214,7 +214,7 @@ function drawBelt(): void {
   if (!beltEl) return;
   const n = state.belt.length;
   if (beltCount) beltCount.textContent = `${n} of ${TOTAL_ROUNDS} beads held`;
-  const cols = wide.matches ? 5 : TOTAL_ROUNDS;
+  const cols = 5;
   const rows = TOTAL_ROUNDS / cols;
   const gap = 14;
   const W = cols * BW;
