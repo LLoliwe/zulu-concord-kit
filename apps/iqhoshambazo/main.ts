@@ -8,7 +8,6 @@ const question = document.getElementById("question");
 const answerForm = document.getElementById("answer-form");
 const answerInput = document.getElementById("answer");
 const feedback = document.getElementById("feedback");
-const scoreEl = document.getElementById("score");
 const banner = document.getElementById("rule-status");
 
 const state = { round: null, right: 0, wrong: 0 };
@@ -21,8 +20,9 @@ function showRound(round): void {
   state.round = round;
   if (question) {
     question.innerHTML =
-      `Noun: <strong>${esc(round.noun)}</strong> (${esc(round.gloss)})<br>` +
-      `<small>class ${esc(round.class)}, prefix ${esc(round.prefix)}</small>`;
+      `<span class="noun-class">Give the subject concord for</span>` +
+      `<strong class="noun-display">${esc(round.noun)}</strong>` +
+      `<span class="noun-class">&ldquo;${esc(round.gloss)}&rdquo; &middot; class ${esc(round.class)}, prefix ${esc(round.prefix)}</span>`;
   }
   if (feedback) feedback.innerHTML = "";
   if (answerInput) answerInput.value = "";
@@ -30,9 +30,10 @@ function showRound(round): void {
 }
 
 function updateScore(): void {
-  if (scoreEl) {
-    scoreEl.textContent = `right ${state.right} / wrong ${state.wrong}`;
-  }
+  const right = document.getElementById("score-right");
+  const wrong = document.getElementById("score-wrong");
+  if (right) right.textContent = String(state.right);
+  if (wrong) wrong.textContent = String(state.wrong);
 }
 
 if (banner) banner.textContent = ruleSetStatus();
@@ -48,10 +49,10 @@ if (answerForm && answerInput) {
     updateScore();
     if (feedback) {
       feedback.innerHTML = result.right
-        ? `<p class="right">Right!</p>`
-        : `<p class="wrong">Not this one (draft rules: check this with a teacher).</p>`;
+        ? `<p class="verdict right">Right &mdash; ${esc(result.expected)} is the draft rule for this noun.</p>`
+        : `<p class="verdict wrong">Not this one &mdash; the draft rule expects <strong>${esc(result.expected)}</strong> (check this with a teacher).</p>`;
       feedback.innerHTML +=
-        `<p>${esc(result.rule)}</p>` +
+        `<p class="rule-text">${esc(result.rule)}</p>` +
         (result.sourceUrl
           ? `<p>source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">${esc(result.sourceUrl)}</a></p>`
           : `<p>no source (this rule should not exist)</p>`);

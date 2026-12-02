@@ -3,39 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>uMlungisi &mdash; isiZulu concord checker (draft)</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
-    .draft-banner { background: #fdf3d7; border: 1px solid #d4a72c; padding: .75rem 1rem; border-radius: 6px; }
-    form { display: grid; gap: .75rem; margin: 1.5rem 0; }
-    label { font-weight: 600; }
-    input { padding: .5rem; font-size: 1rem; border: 1px solid #999; border-radius: 4px; }
-    button { padding: .5rem 1.25rem; font-size: 1rem; cursor: pointer; width: max-content; }
-    .status.match { color: #6a7f10; }
-    .status.mismatch { color: #a4262c; }
-    .status.unsure { color: #946200; }
-    ul.candidates { padding-left: 1.25rem; }
-    .meta { color: #555; font-size: .9rem; }
-    a { color: #0b6a9c; word-break: break-all; }
-  </style>
+  <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
-  <div class="draft-banner">
-    <strong>DRAFT rules, not a replacement for a teacher.</strong>
-    These concord rules are unverified by a Zulu speaker; every judgement below is a
-    &ldquo;check this&rdquo;, never a claim of correctness. Names are working names.
-  </div>
-  <h1>uMlungisi</h1>
-  <p>Type a noun and a verb (positive indicative, subject concord first) to see the candidate
-    noun classes and the expected subject concord.</p>
-  <form id="check-form">
-    <label for="noun">Noun</label>
-    <input id="noun" name="noun" placeholder="abantu" autocomplete="off">
-    <label for="verb">Verb (concord + stem, e.g. ba-khanya)</label>
-    <input id="verb" name="verb" placeholder="ba-khanya" autocomplete="off">
-    <button type="submit">Check</button>
-  </form>
-  <section id="result" aria-live="polite"></section>
+  <main>
+    <div class="draft-banner">
+      <strong>DRAFT rules, not a replacement for a teacher.</strong>
+      <p>These concord rules are unverified by a Zulu speaker; every judgement below is a
+      &ldquo;check this&rdquo;, never a claim of correctness. Names are working names.</p>
+    </div>
+    <h1>uMlungisi</h1>
+    <p class="lead">Type a noun and a verb (positive indicative, subject concord first) to see
+      the candidate noun classes and the expected subject concord.</p>
+    <div class="card">
+      <form id="check-form">
+        <label for="noun">Noun</label>
+        <input id="noun" name="noun" placeholder="abantu" autocomplete="off">
+        <label for="verb">Verb (concord + stem, e.g. ba-khanya)</label>
+        <input id="verb" name="verb" placeholder="ba-khanya" autocomplete="off">
+        <button type="submit">Check</button>
+      </form>
+    </div>
+    <section id="result" class="card" aria-live="polite"></section>
+  </main>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

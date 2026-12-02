@@ -87,16 +87,18 @@ function buildMain(app: string): string {
 function generate(): void {
   const dist = join(repoRoot, "dist");
   rmSync(dist, { recursive: true, force: true });
+  const theme = readFileSync(join(repoRoot, "apps", "shared", "theme.css"), "utf8");
   for (const app of ["umlungisi", "iqhoshambazo"]) {
     const outDir = join(dist, app);
     mkdirSync(outDir, { recursive: true });
     writeFileSync(join(outDir, "core.js"), buildCore());
     writeFileSync(join(outDir, "main.js"), buildMain(app));
+    writeFileSync(join(outDir, "theme.css"), theme);
     writeFileSync(
       join(outDir, "index.html"),
       readFileSync(join(repoRoot, "apps", app, "index.html"), "utf8")
     );
-    console.log(`build-apps: ${app} -> dist/${app} (core.js, main.js, index.html)`);
+    console.log(`build-apps: ${app} -> dist/${app} (core.js, main.js, theme.css, index.html)`);
   }
 
   // Self-verify: emitted core.js must carry the generator stamp and the API.
@@ -108,7 +110,13 @@ function generate(): void {
     }
   }
   if (/from ["'][^"']*\.ts["']/.test(coreJs)) throw new Error("build-apps: core.js still imports .ts");
-  console.log("build-apps: self-check ok (API complete, no .ts imports)");
+  for (const app of ["umlungisi", "iqhoshambazo"]) {
+    const html = readFileSync(join(dist, app, "index.html"), "utf8");
+    if (!/rel="stylesheet" href="\.\/theme\.css"/.test(html)) {
+      throw new Error(`build-apps: ${app} index.html does not link ./theme.css`);
+    }
+  }
+  console.log("build-apps: self-check ok (API complete, no .ts imports, theme linked)");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
