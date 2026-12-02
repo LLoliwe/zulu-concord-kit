@@ -9,6 +9,8 @@
   },
   "scripts": {
     "gen": "node scripts/gen-tables.ts",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "build": "node scripts/build-apps.ts",
+    "demo-regen": "npm run gen && git diff --exit-code -- core/generated rules && npm test"
   }
 }

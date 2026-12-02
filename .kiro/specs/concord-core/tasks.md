@@ -5,4 +5,4 @@
 - [x] 3. Implement classify() with candidate lists for ambiguous prefixes, with tests from the cited examples only.
 - [x] 4. Implement subjectConcord() and objectConcord().
 - [x] 5. Implement checkAgreement() for the positive indicative case, with an "unsure" result.
-- [ ] 6. Add the regen hook (see .kiro/hooks/README.md) and prove it: edit one rule, tables regenerate, tests rerun.
+- [x] 6. Add the regen hook (see .kiro/hooks/README.md) and prove it: edit one rule, tables regenerate, tests rerun.

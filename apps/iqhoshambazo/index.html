@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iQhoshambazo &mdash; subject concord drill (draft)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    .draft-banner { background: #fdf3d7; border: 1px solid #d4a72c; padding: .75rem 1rem; border-radius: 6px; }
+    #question { font-size: 1.4rem; margin: 1.5rem 0; }
+    form { display: flex; gap: .5rem; }
+    input { padding: .5rem; font-size: 1rem; border: 1px solid #999; border-radius: 4px; flex: 1; }
+    button { padding: .5rem 1.25rem; font-size: 1rem; cursor: pointer; }
+    .right { color: #6a7f10; font-weight: 700; }
+    .wrong { color: #a4262c; font-weight: 700; }
+    #score { margin-top: 1rem; font-weight: 600; }
+    #feedback p { margin: .25rem 0; }
+    a { color: #0b6a9c; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="draft-banner">
+    <strong>DRAFT rules, not a replacement for a teacher.</strong>
+    The concord answers come from an unverified rule set. Wrong answers here mean
+    &ldquo;check this with a speaker&rdquo;, not &ldquo;you are wrong&rdquo;. The app name is a working name.
+  </div>
+  <h1>iQhoshambazo</h1>
+  <p>A noun appears; type the subject concord (positive indicative) that goes with it.</p>
+  <div id="question"></div>
+  <form id="answer-form">
+    <input id="answer" placeholder="e.g. ba" autocomplete="off">
+    <button type="submit">Answer</button>
+  </form>
+  <div id="feedback" aria-live="polite"></div>
+  <p id="score">right 0 / wrong 0</p>
+  <p class="meta">Rule set: <span id="rule-status"></span></p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
