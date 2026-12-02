@@ -198,8 +198,9 @@ function finishRun(): void {
     `<p class="verdict-sub">${beads.length} of ${TOTAL_ROUNDS} beads held. Best streak: ${state.best}. ` +
     `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
-    `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>`;
+    (beads.length ? `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>` : ``);
   finishEl.hidden = false;
+  for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
   if (btn) btn.addEventListener("click", () => exportBelt(beads));
   finishEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -217,8 +218,9 @@ function beltSVG(beads): string {
 
 function exportBelt(beads): void {
   const scale = 4;
-  const w = Math.max(beads.length, 1) * BW * scale;
-  const h = (BH + 26) * scale;
+  const pad = 6 * scale;
+  const w = Math.max(beads.length, TOTAL_ROUNDS) * BW * scale + pad * 2;
+  const h = (BH + 26) * scale + pad;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -228,16 +230,16 @@ function exportBelt(beads): void {
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < beads.length; i++) {
     const b = beads[i];
-    const x = i * BW * scale;
+    const x = i * BW * scale + pad;
     ctx.beginPath();
     if (b.flip) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + (BW / 2) * scale, BH * scale);
-      ctx.lineTo(x + BW * scale, 0);
+      ctx.moveTo(x, pad);
+      ctx.lineTo(x + (BW / 2) * scale, BH * scale + pad);
+      ctx.lineTo(x + BW * scale, pad);
     } else {
-      ctx.moveTo(x, BH * scale);
-      ctx.lineTo(x + (BW / 2) * scale, 0);
-      ctx.lineTo(x + BW * scale, BH * scale);
+      ctx.moveTo(x, BH * scale + pad);
+      ctx.lineTo(x + (BW / 2) * scale, pad);
+      ctx.lineTo(x + BW * scale, BH * scale + pad);
     }
     ctx.closePath();
     ctx.fillStyle = b.fill;
@@ -247,8 +249,8 @@ function exportBelt(beads): void {
     ctx.stroke();
   }
   ctx.fillStyle = "#000000";
-  ctx.font = `${10 * scale}px sans-serif`;
-  ctx.fillText("isigege — iQhoshambazo draft belt (rules unverified by a speaker)", 0, (BH + 16) * scale);
+  ctx.font = `bold ${7 * scale}px sans-serif`;
+  ctx.fillText("isigege, iQhoshambazo belt. Draft rules, not speaker-checked.", pad, (BH + 16) * scale + pad);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
