@@ -195,7 +195,7 @@ function finishRun(): void {
   if (!finishEl) return;
   finishEl.innerHTML =
     `<h2 class="display">Isigege siphelele — the belt is done.</h2>` +
-    `<p class="verdict-sub">${beads.length} of ${TOTAL_ROUNDS} beads held. Best streak: ${state.best}. ` +
+    `<p class="finish-score">${beads.length}<span>/${TOTAL_ROUNDS}</span></p><p class="verdict-sub">beads held. Best streak: ${state.best}. ` +
     `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
     (beads.length ? `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>` : ``);

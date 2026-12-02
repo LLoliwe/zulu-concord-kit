@@ -498,3 +498,6 @@ h1.display {
 
 .round .class-line { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }
 [hidden] { display: none !important; }
+.finish-score { font-family: var(--display); font-weight: 800; font-size: clamp(5rem, 18vw, 11rem); line-height: .9; margin: .5rem 0 0; }
+.finish-score span { font-size: .4em; }
+.finish .belt-final, .finish .belt-final svg { height: 140px; }
