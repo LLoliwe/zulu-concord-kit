@@ -73,7 +73,8 @@ a:hover { background: var(--bead-yellow); }
 
 button {
   font: inherit;
-  color: inherit;
+  font-weight: 700;
+  color: var(--paper);
   background: var(--ink);
   border: var(--rule);
   padding: 0.7em 1.4em;
@@ -126,9 +127,12 @@ svg { display: block; }
     grid-template-columns: repeat(12, 1fr);
     --gap: 1.75rem;
   }
-  .shell > .main-col { grid-column: 1 / 10; padding: 2.5rem 3rem 4rem 3.5rem; }
+  .shell > .main-col { grid-row: 1; grid-column: 1 / 10; padding: 2.5rem 3rem 4rem 3.5rem; }
   .shell > .strand-band {
+    grid-row: 1;
     grid-column: 10 / 13;
+    min-height: 0;
+    align-self: stretch;
     border-left: var(--rule);
     position: relative;
     overflow: hidden;
