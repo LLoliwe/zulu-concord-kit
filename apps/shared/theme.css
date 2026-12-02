@@ -559,3 +559,41 @@ h1.display {
 @media (min-width: 980px) { .finish { padding-top: 2.5rem; } .main-col .strandline svg { max-height: 104px; } }
 @media (min-width: 980px) { .main-col .strandline svg { display: block; margin: 0; } }
 @media (min-width: 980px) { .main-col .strandline svg { width: auto; height: 104px; max-height: none; max-width: 100%; } }
+
+/* ---------- finish: the record ---------- */
+.ledger { grid-column: 1 / -1; margin-top: 1.5rem; border-top: 4px solid var(--ink); padding-top: .75rem; }
+.ledger h3 { font-family: var(--display); font-weight: 800; font-size: 1.1rem; margin: .5rem 0; }
+.ledger table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ledger th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--ink); padding: .3rem .5rem .3rem 0; }
+.ledger td { padding: .35rem .5rem .35rem 0; border-bottom: 1px solid var(--ink); vertical-align: middle; }
+.ledger td.n { width: 2rem; font-weight: 700; }
+.ledger td.noun { font-weight: 700; font-size: 1.05rem; }
+.ledger td.noun .g { display: block; font-weight: 400; font-size: .78rem; }
+.ledger tr.miss td.pick { text-decoration: line-through; }
+.ledger tr.miss td.rule { font-weight: 700; }
+.ledger td.mk { width: 2.4rem; text-align: right; }
+.lg-bead { width: 26px; height: 28px; display: block; margin-left: auto; }
+.tally { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.tally li { font-size: .95rem; } .tally b { font-size: 1.1rem; } .tally span { font-size: .8rem; }
+@media (min-width: 980px) {
+  .finish { grid-template-columns: 1fr 2fr; }
+  .finish .ledger { grid-column: 2; grid-row: 3 / 6; margin-top: 0; border-top: 0; padding-top: 0; }
+  .finish .belt-final { grid-row: 2; }
+  .finish .verdict-sub { grid-row: 3; }
+  .finish #export-png { grid-column: 1; grid-row: 4; }
+  .finish { min-height: 0; }
+}
+@media (max-width: 979px) { .ledger td.noun .g, .ledger th:nth-child(3), .ledger td.cl { display: none; } }
+
+/* ---------- checker: the reading beside the weave ---------- */
+.reading h3 { font-family: var(--display); font-weight: 800; font-size: 1.1rem; margin: 0 0 .5rem; }
+.reading dl { margin: 0; }
+.reading dl > div { display: grid; grid-template-columns: 7.5rem 1fr; border-bottom: 1px solid var(--ink); padding: .45rem 0; }
+.reading dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; align-self: center; }
+.reading dd { margin: 0; font-weight: 700; font-size: 1.15rem; }
+.reading { margin-top: .5rem; }
+@media (min-width: 980px) {
+  .weave { display: grid; grid-template-columns: 1fr 22rem; column-gap: 3rem; align-items: start; }
+  .reading { margin-top: 1.7rem; border-top: 4px solid var(--ink); padding-top: .75rem; }
+  .main-col .strandline svg { width: auto; height: 104px; max-width: 100%; max-height: none; }
+}

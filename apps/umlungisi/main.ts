@@ -121,10 +121,21 @@ function render(report): void {
     ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}- · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
+  const statusWord = report.status === "match" ? "locked" : report.status === "mismatch" ? "snapped" : "hollow, no verdict";
+  const reading =
+    `<aside class="reading" aria-label="the reading"><h3>Ukufunda — the reading</h3><dl>` +
+    `<div><dt>noun</dt><dd>${esc(report.noun || "—")}</dd></div>` +
+    `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
+    `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + "-").join(", ") : "—"}</dd></div>` +
+    `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? "-" : ""}</dd></div>` +
+    `<div><dt>result</dt><dd>${statusWord}</dd></div>` +
+    `</dl></aside>`;
   stage.innerHTML = `
+    <div class="weave"><div class="weave-strands">
     ${nounRow}
     <div class="lockbar ${sameStrand ? "locked" : report.status === "mismatch" ? "snapped" : "hollow"}"></div>
     ${verbRow}
+    </div>${reading}</div>
     <p class="verdict ${esc(report.status)}">${verdictText[report.status]}</p>
     <p class="verdict-sub">${esc(report.reason)}</p>
     ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix — unsure, not an error.</p>`}

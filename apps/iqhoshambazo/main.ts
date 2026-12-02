@@ -34,6 +34,7 @@ const state = {
   streak: 0,
   best: 0,
   belt: makeBelt(),
+  log: [],
   roundsSeen: 0,
   answered: false,
   startedAt: Date.now(),
@@ -123,6 +124,7 @@ function answer(form, btn): void {
   if (btn) btn.classList.add("chosen");
 
   const strand = strandFor(round.class);
+  state.log.push({ n: state.log.length + 1, noun: round.noun, gloss: round.gloss, cls: round.class, prefix: round.prefix, given: form, expected: round.expected, right: result.right, fill: beadHex(beadAt(strand, 0)), flip: strand.orientation === "down" });
   if (result.right) {
     state.streak += 1;
     // the bead is taken from the noun's own strand, at the streak position
@@ -211,12 +213,51 @@ function finishRun(): void {
     `<p class="finish-score">${beads.length}<span>/${TOTAL_ROUNDS}</span></p><p class="verdict-sub">beads held. Most correct in a row: ${state.best}. ` +
     `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
+    ledgerHTML() +
     (beads.length ? `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>` : ``);
   finishEl.hidden = false;
   for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
   if (btn) btn.addEventListener("click", () => exportBelt(beads));
   finishEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function miniBead(fill: string, flip: boolean, right: boolean): string {
+  const pts = flip ? "1,1 29,1 15,31" : "1,31 15,1 29,31";
+  return right
+    ? `<svg class="lg-bead" viewBox="0 0 30 32" aria-hidden="true"><polygon points="${pts}" fill="${fill}" stroke="#000" stroke-width="2"/></svg>`
+    : `<svg class="lg-bead" viewBox="0 0 30 32" aria-hidden="true"><polygon points="${pts}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
+}
+
+/** The record: one row per round, from what was really answered. */
+function ledgerHTML(): string {
+  const rows = state.log
+    .map(
+      (r) =>
+        `<tr class="${r.right ? "ok" : "miss"}"><td class="n">${r.n}</td>` +
+        `<td class="noun">${esc(r.noun)}<span class="g">${esc(r.gloss)}</span></td>` +
+        `<td class="cl">class ${esc(r.cls)}</td>` +
+        `<td class="pick">${esc(r.given)}-</td>` +
+        `<td class="rule">${r.right ? "locked" : esc(r.expected) + "-"}</td>` +
+        `<td class="mk">${miniBead(r.fill, r.flip, r.right)}</td></tr>`
+    )
+    .join("");
+  const by = new Map();
+  for (const r of state.log) {
+    const t = by.get(r.cls) || { prefix: r.prefix, ok: 0, all: 0 };
+    t.all += 1;
+    if (r.right) t.ok += 1;
+    by.set(r.cls, t);
+  }
+  const tally = [...by.entries()]
+    .sort((a, b) => parseInt(a[0]) - parseInt(b[0]) || String(a[0]).localeCompare(String(b[0])))
+    .map(([c, t]) => `<li><b>${esc(String(c))}</b> <span>${esc(t.prefix)}</span> ${t.ok}/${t.all}</li>`)
+    .join("");
+  return (
+    `<div class="ledger"><h3>Irekhodi — the record</h3>` +
+    `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<h3>Class tally</h3><ul class="tally">${tally}</ul></div>`
+  );
 }
 
 function beltSVG(beads): string {
