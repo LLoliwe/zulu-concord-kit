@@ -292,3 +292,17 @@ button.link:hover { transform: none; }
   .chips { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 }
 .chip.still { animation: none; }
+
+/* Round 16: phone shows the belt as a one-row progress strip at the top; moves list is desktop only */
+@media (max-width: 979px) {
+  .round-ticker { order: 0; margin-bottom: 10px; }
+  .belt-wrap { order: 1; margin-top: 0; margin-bottom: 14px; padding: 0 0 12px; border-top: 0; border-bottom: var(--hair); }
+  .belt-head { padding-bottom: 8px; font-size: 14px; }
+  .round { order: 2; }
+  .chips { order: 3; }
+  #hint-btn { order: 4; }
+  .feedback { order: 5; }
+  .finish { order: 6; }
+  .moves { display: none; }
+  .belt-wrap .belt svg { width: 100%; height: auto; max-height: 56px; }
+}

@@ -214,17 +214,18 @@ function drawBelt(): void {
   if (!beltEl) return;
   const n = state.belt.length;
   if (beltCount) beltCount.textContent = `${n} of ${TOTAL_ROUNDS} beads held`;
-  const cols = 5;
+  const cols = wide.matches ? 5 : TOTAL_ROUNDS;
   const rows = TOTAL_ROUNDS / cols;
   const gap = 14;
-  const W = cols * BW;
+  const gx = wide.matches ? 5 : 0;
+  const W = cols * BW + (cols - 1) * gx;
   const H = rows * BH + (rows - 1) * gap;
   let out = "";
   const cur = Math.min(state.belt.length, TOTAL_ROUNDS - 1);
   for (let i = 0; i < TOTAL_ROUNDS; i++) {
     const r = Math.floor(i / cols);
     const c = i % cols;
-    const x = c * BW;
+    const x = c * (BW + gx);
     const y = r * (BH + gap);
     const flip = (r + c) % 2 === 1;
     const pts = tri(x, BW, BH, flip).split(" ").map((pt) => { const [px, py] = pt.split(","); return `${px},${Number(py) + y}`; }).join(" ");
