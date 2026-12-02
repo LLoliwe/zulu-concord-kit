@@ -106,6 +106,7 @@ function showRound(round): void {
       chipsEl.appendChild(btn);
     }
   }
+  if (chipsEl) { if (state.log.length === 0) chipsEl.setAttribute("data-hint", ""); else chipsEl.removeAttribute("data-hint"); }
   if (feedback) feedback.innerHTML = "";
   updateCounters();
 }
@@ -119,6 +120,7 @@ function answer(form, btn): void {
   const round = state.round;
   if (!round || state.answered) return;
   state.answered = true;
+  if (chipsEl) chipsEl.removeAttribute("data-hint");
   const result = checkAnswer(round, form);
   if (chipsEl) for (const b of chipsEl.querySelectorAll("button")) b.disabled = true;
   if (btn) btn.classList.add("chosen");
@@ -212,21 +214,36 @@ function finishRun(): void {
   const nClasses = new Set(state.log.map((r) => r.cls)).size;
   finishEl.innerHTML =
     `<div class="finish-head"><p class="kicker">Isigege siphelele</p>` +
-    `<h2 class="display">${beads.length} of ${TOTAL_ROUNDS} beads held.</h2>` +
-    `<p class="lede">Every bead is a concord you checked against the draft rules. Keep the belt, and check the rules with a speaker.</p>` +
-    (beads.length ? `<button type="button" id="export-png">Download the belt (PNG)</button>` : ``) +
+    `<h2 class="display">The belt is done.</h2>` +
+    `<p class="bignum" id="bignum" data-to="${beads.length}">${beads.length}<small>/${TOTAL_ROUNDS}</small></p>` +
+    `<p class="lede">Beads held. Every one is a concord you checked against the draft rules. Check the rules with a speaker.</p>` +
+    `<p class="best-tag">Longest run: ${state.best}. Classes clean: ${clean} of ${nClasses}.</p>` +
+    (beads.length ? `<button type="button" id="export-png" class="late">Download the belt (PNG)</button>` : ``) +
     `</div><div class="finish-body">` +
-    `<dl class="numerals"><div><dt>Beads held</dt><dd>${beads.length}<small>/${TOTAL_ROUNDS}</small></dd></div>` +
-    `<div><dt>Longest run</dt><dd>${state.best}</dd></div>` +
-    `<div><dt>Classes clean</dt><dd>${clean}<small>/${nClasses}</small></dd></div></dl>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
     ledgerHTML() +
     `</div>`;
+  countUp();
   finishEl.hidden = false;
   for (const el of [question, chipsEl, feedback, document.getElementById('belt-wrap'), document.getElementById('round-ticker')]) if (el) el.hidden = true;
   const btn = document.getElementById("export-png");
   if (btn) btn.addEventListener("click", () => exportBelt(beads));
   finishEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function countUp(): void {
+  const el = document.getElementById("bignum");
+  if (!el) return;
+  const to = Number(el.getAttribute("data-to"));
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || to === 0) return;
+  const t0 = performance.now() + 700;
+  el.firstChild.nodeValue = "0";
+  const tick = (now) => {
+    const p = Math.min(1, Math.max(0, (now - t0) / 1100));
+    el.firstChild.nodeValue = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 function miniBead(fill: string, flip: boolean, right: boolean): string {
@@ -272,16 +289,22 @@ function ledgerHTML(): string {
 }
 
 function beltSVG(beads): string {
-  let polys = "";
-  for (let i = 0; i < TOTAL_ROUNDS; i++) {
-    const pts = tri(i * BW, BW, BH, i % 2 === 1);
-    if (i < beads.length) {
-      polys += `<polygon class="bead" points="${tri(i * BW, BW, BH, beads[i].flip)}" fill="${beads[i].fill}" />`;
-    } else {
-      polys += `<polygon points="${pts}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
+  const narrow = typeof window !== "undefined" && window.innerWidth < 600;
+  const per = narrow ? TOTAL_ROUNDS / 2 : TOTAL_ROUNDS;
+  let out = "";
+  for (let row = 0; row < TOTAL_ROUNDS / per; row++) {
+    let polys = "";
+    for (let k = 0; k < per; k++) {
+      const i = row * per + k;
+      const flip = i % 2 === 1;
+      const pts = tri(k * BW, BW, BH, flip);
+      polys += i < beads.length
+        ? `<polygon class="bead" style="animation-delay:${900 + i * 55}ms" points="${pts}" fill="${beads[i].fill}" stroke="#000000" stroke-width="1.5" vector-effect="non-scaling-stroke" />`
+        : `<polygon points="${pts}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
     }
+    out += `<svg viewBox="0 0 ${per * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt row ${row + 1}, ${beads.length} of ${TOTAL_ROUNDS} places filled">${polys}</svg>`;
   }
-  return `<svg viewBox="0 0 ${TOTAL_ROUNDS * BW} ${BH}" preserveAspectRatio="xMinYMin meet" class="locked" aria-label="finished belt, ${beads.length} of ${TOTAL_ROUNDS} places filled">${polys}</svg>`;
+  return out;
 }
 
 function exportBelt(beads): void {
