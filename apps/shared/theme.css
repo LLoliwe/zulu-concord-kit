@@ -550,3 +550,11 @@ h1.display {
 /* one screen at 1440: the thread under the noun repeats the top strip, so it goes */
 @media (min-width: 980px) { .round .strandline { display: none; } }
 @media (max-width: 979px) { .finish .belt-final, .finish .belt-final svg { height: auto; max-height: 96px; } .finish .belt-final { margin: .75rem 0 1rem; } }
+
+/* no coloured type: colour lives on beads only */
+.strandline.broken .strand-label { color: var(--ink); }
+.strandline.broken .strand-label::after { content: " \2014 does not thread"; font-weight: 400; }
+.verdict.mismatch { color: var(--ink); }
+.verdict.mismatch::before { content: ""; display: inline-block; width: .7em; height: .62em; margin-right: .4em; background: var(--bead-signal); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@media (min-width: 980px) { .finish { padding-top: 2.5rem; } .main-col .strandline svg { max-height: 104px; } }
+@media (min-width: 980px) { .main-col .strandline svg { display: block; margin: 0; } }
