@@ -283,7 +283,7 @@ function renderSideBand(strand): void {
     const x = col * 120;
     const y = Math.floor(i / 2) * 104;
     const flip = (strand.orientation === "down") !== (col === 1);
-    v += `<polygon points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+    v += `<polygon transform="translate(0 ${y})" points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
   }
   const n = 18;
   let h = "";

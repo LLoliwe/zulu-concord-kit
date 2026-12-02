@@ -367,6 +367,7 @@ h1.display {
   margin: 1.25rem 0 1.5rem;
 }
 .chip {
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 0.55rem;
