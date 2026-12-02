@@ -167,16 +167,16 @@ function renderSideBand(strand): void {
     }
   }
   // horizontal band: big triangles, 84 wide, 112 tall, edge to edge
-  const n = 8;
+  const n = 9;
   let h = "";
   for (let i = 0; i < n; i++) {
     const fill = beadHex(beadAt(strand, i));
-    h += `<polygon points="${tri(i * 84, 84, 112, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
+    h += `<polygon points="${tri(i * 120, 120, 96, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="4" />`;
   }
   sideBand.innerHTML =
     `<svg class="band-v" viewBox="0 0 ${2 * colW} ${rows * rowH}" preserveAspectRatio="xMidYMin slice" ` +
     `aria-hidden="true" focusable="false">${v}</svg>` +
-    `<svg class="band-h" viewBox="0 0 ${n * 84} 112" preserveAspectRatio="xMidYMid slice" ` +
+    `<svg class="band-h" viewBox="0 0 ${n * 120} 96" preserveAspectRatio="xMidYMid slice" ` +
     `aria-hidden="true" focusable="false">${h}</svg>`;
 }
 

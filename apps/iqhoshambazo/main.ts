@@ -175,7 +175,9 @@ function drawBelt(): void {
   const n = state.belt.length;
   if (beltCount) beltCount.textContent = `${n} bead${n === 1 ? "" : "s"}`;
   if (n === 0) {
-    beltEl.innerHTML = `<p class="belt-empty">Correct answers add beads here. Ten rounds, one belt.</p>`;
+    let slots = "";
+    for (let i = 0; i < TOTAL_ROUNDS; i++) slots += `<polygon points="${tri(i * BW, BW, BH, i % 2 === 1)}" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />`;
+    beltEl.innerHTML = `<svg viewBox="0 0 ${TOTAL_ROUNDS * BW} ${BH}" preserveAspectRatio="xMinYMin meet" aria-label="empty belt, ten places">${slots}</svg>`;
     return;
   }
   let polys = "";
@@ -195,7 +197,7 @@ function finishRun(): void {
   if (!finishEl) return;
   finishEl.innerHTML =
     `<h2 class="display">Isigege siphelele — the belt is done.</h2>` +
-    `<p class="finish-score">${beads.length}<span>/${TOTAL_ROUNDS}</span></p><p class="verdict-sub">beads held. Best streak: ${state.best}. ` +
+    `<p class="finish-score">${beads.length}<span>/${TOTAL_ROUNDS}</span></p><p class="verdict-sub">beads held. Most correct in a row: ${state.best}. ` +
     `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
     `<div class="belt-final">${beltSVG(beads)}</div>` +
     (beads.length ? `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>` : ``);
@@ -207,7 +209,7 @@ function finishRun(): void {
 }
 
 function beltSVG(beads): string {
-  if (beads.length === 0) return `<p class="belt-empty">No beads held this run — the belt is empty. Try again; the rules are draft, the game is kind.</p>`;
+  if (beads.length === 0) return `<p class="belt-empty">The belt is empty. Reload to try again.</p>`;
   let polys = "";
   for (let i = 0; i < beads.length; i++) {
     const b = beads[i];
@@ -286,13 +288,13 @@ function renderSideBand(strand): void {
     const flip = (strand.orientation === "down") !== (col === 1);
     v += `<polygon transform="translate(0 ${y})" points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
   }
-  const n = 18;
+  const n = 9;
   let h = "";
   for (let i = 0; i < n; i++) {
     const fill = beadHex(beadAt(strand, i));
-    h += `<polygon points="${tri(i * 60, 60, 48, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
+    h += `<polygon points="${tri(i * 120, 120, 96, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="4" />`;
   }
   sideBand.innerHTML =
     `<svg class="band-v" viewBox="0 0 240 ${rows * 104}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">${v}</svg>` +
-    `<svg class="band-h" viewBox="0 0 ${n * 60} 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${h}</svg>`;
+    `<svg class="band-h" viewBox="0 0 ${n * 120} 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${h}</svg>`;
 }
