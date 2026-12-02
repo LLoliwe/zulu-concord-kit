@@ -3,31 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>uMlungisi &mdash; isiZulu concord checker (draft)</title>
+  <meta name="color-scheme" content="light">
+  <title>uMlungisi — does the verb thread with the noun?</title>
   <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
-  <main>
-    <div class="draft-banner">
-      <strong>DRAFT rules, not a replacement for a teacher.</strong>
-      <p>These concord rules are unverified by a Zulu speaker; every judgement below is a
-      &ldquo;check this&rdquo;, never a claim of correctness. Names are working names.</p>
-    </div>
-    <h1>uMlungisi</h1>
-    <p class="lead">Type a noun and a verb (positive indicative, subject concord first) to see
-      the candidate noun classes and the expected subject concord.</p>
-    <div class="card">
-      <form id="check-form">
-        <label for="noun">Noun</label>
-        <input id="noun" name="noun" placeholder="abantu" autocomplete="off">
-        <label for="verb">Verb (concord + stem, e.g. ba-khanya)</label>
-        <input id="verb" name="verb" placeholder="ba-khanya" autocomplete="off">
-        <button type="submit">Check</button>
+  <header class="masthead">
+    <span class="wordmark">uMlungisi</span>
+    <nav aria-label="apps"><a href="../iqhoshambazo/index.html">iQhoshambazo <span aria-hidden="true">→</span></a></nav>
+    <span class="tag">Draft rules · unverified by a speaker</span>
+  </header>
+
+  <div class="shell">
+    <main class="main-col">
+      <form id="check-form" class="hero">
+        <p class="kicker">isiZulu concord checker</p>
+        <h1 class="display">Does the verb<br>thread with the noun?</h1>
+        <div>
+          <label class="field-label" for="giant-noun">Isibongo — the noun</label>
+          <input id="giant-noun" class="giant-input" placeholder="abantu" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div>
+          <label class="field-label" for="giant-verb">Isenzo — the verb, concord first</label>
+          <input id="giant-verb" class="giant-input" placeholder="ba-khanya" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="hero-actions">
+          <button type="submit">Hlola — check the weave</button>
+          <p class="hint">Positive indicative: subject concord, hyphen, stem. Draft rules, never a teacher.</p>
+        </div>
       </form>
-    </div>
-    <section id="result" class="card" aria-live="polite"></section>
-  </main>
+
+      <section id="stage" class="stage" aria-live="polite" hidden></section>
+    </main>
+    <aside class="strand-band" aria-hidden="true" id="side-band"></aside>
+  </div>
+
+  <footer class="footer">
+    <h2>Draft rules — unverified by a speaker</h2>
+    <p>Every judgement above is a &ldquo;check this&rdquo;, never a claim of correctness. The rule set is a
+    small, cited starting point, not a complete grammar: prefix matching only, no tone, no vowel
+    coalescence, no nasal changes. Where a form is ambiguous the app says so instead of guessing.</p>
+    <p>App and interface names (uMlungisi, iQhoshambazo, the verdict lines) are working names and need
+    a speaker&rsquo;s sanity check.</p>
+    <p>The bead colours carry no fixed meaning. In Zulu beadwork, colour meanings differ by region and
+    maker — this site uses the palette and the triangle grammar only, as a visual system.
+    Sources: <a href="https://collections.museumsvictoria.com.au/articles/16600" target="_blank" rel="noopener">Museums Victoria, article 16600</a>;
+    <a href="https://www.horniman.ac.uk/object/HC.1999.1024/" target="_blank" rel="noopener">Horniman Museum, object HC.1999.1024</a>;
+    <a href="https://www.missionsmuseum.de/en/collection/zulu-beadwork" target="_blank" rel="noopener">Missions Museum, Zulu beadwork</a>.</p>
+    <p class="sources">Rule set status: <span id="rule-status"></span>. Fonts: Bricolage Grotesque and
+    Public Sans, <a href="./fonts/OFL-bricolage-grotesque.txt">SIL OFL</a>.</p>
+  </footer>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>

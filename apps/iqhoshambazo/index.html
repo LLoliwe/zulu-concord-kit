@@ -3,31 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>iQhoshambazo &mdash; subject concord drill (draft)</title>
+  <meta name="color-scheme" content="light">
+  <title>iQhoshambazo — thread the concord, build the belt</title>
   <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
-  <main>
-    <div class="draft-banner">
-      <strong>DRAFT rules, not a replacement for a teacher.</strong>
-      <p>The concord answers come from an unverified rule set. Wrong answers here mean
-      &ldquo;check this with a speaker&rdquo;, not &ldquo;you are wrong&rdquo;. The app name is a working name.</p>
-    </div>
-    <h1>iQhoshambazo</h1>
-    <p class="lead">A noun appears; type the subject concord (positive indicative) that goes with it.</p>
-    <div id="question" class="card" aria-live="polite"></div>
-    <div class="card">
-      <form id="answer-form">
-        <label for="answer">Your concord</label>
-        <input id="answer" placeholder="e.g. ba" autocomplete="off">
-        <button type="submit">Answer</button>
-      </form>
-    </div>
-    <div id="feedback" class="card" aria-live="polite"></div>
-    <p id="score">right <b id="score-right">0</b> / wrong <i id="score-wrong">0</i></p>
-    <p class="meta">Rule set: <span id="rule-status"></span></p>
-  </main>
+  <header class="masthead">
+    <span class="wordmark">iQhoshambazo</span>
+    <nav aria-label="apps"><a href="../umlungisi/index.html">uMlungisi <span aria-hidden="true">→</span></a></nav>
+    <span class="tag">Draft rules · unverified by a speaker</span>
+  </header>
+
+  <div class="shell">
+    <main class="main-col">
+      <p class="kicker">subject concord drill · imidlalo</p>
+      <h1 class="display">Drop the bead<br>that threads.</h1>
+      <p class="lede">A noun appears with its strand. Pick the subject concord that belongs to it —
+      the right bead locks onto the strand, the wrong one drops out. Ten rounds make a belt.</p>
+
+      <div class="counters" role="group" aria-label="score">
+        <div class="counter"><b id="score-round">1</b><span>round / 10</span></div>
+        <div class="counter"><b id="score-streak">0</b><span>streak</span></div>
+        <div class="counter"><b id="score-pace">–</b><span>pace · s / round</span></div>
+      </div>
+
+      <section id="question" class="round" aria-live="polite"></section>
+
+      <div id="chips" class="chips" role="group" aria-label="concord beads"></div>
+
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+
+      <div class="belt-wrap">
+        <p class="belt-label"><span>isigege — the belt</span><span id="belt-count">0 beads</span></p>
+        <div id="belt" class="belt"><p class="belt-empty">Correct answers add beads here. Ten rounds, one belt.</p></div>
+      </div>
+
+      <section id="finish" class="finish" hidden></section>
+    </main>
+    <aside class="strand-band" aria-hidden="true" id="side-band"></aside>
+  </div>
+
+  <footer class="footer">
+    <h2>Draft rules — unverified by a speaker</h2>
+    <p>The concord answers come from an unverified rule set. A wrong answer here means
+    &ldquo;check this with a speaker&rdquo;, not &ldquo;you are wrong&rdquo;. The rule set is a small, cited
+    starting point, not a complete grammar.</p>
+    <p>App and interface names (iQhoshambazo, uMlungisi, the belt words) are working names and need
+    a speaker&rsquo;s sanity check.</p>
+    <p>The bead colours carry no fixed meaning. In Zulu beadwork, colour meanings differ by region and
+    maker — this game uses the palette and the triangle grammar only, as a visual system.
+    Sources: <a href="https://collections.museumsvictoria.com.au/articles/16600" target="_blank" rel="noopener">Museums Victoria, article 16600</a>;
+    <a href="https://www.horniman.ac.uk/object/HC.1999.1024/" target="_blank" rel="noopener">Horniman Museum, object HC.1999.1024</a>;
+    <a href="https://www.missionsmuseum.de/en/collection/zulu-beadwork" target="_blank" rel="noopener">Missions Museum, Zulu beadwork</a>.</p>
+    <p class="sources">Rule set status: <span id="rule-status"></span>. Fonts: Bricolage Grotesque and
+    Public Sans, <a href="./fonts/OFL-public-sans.txt">SIL OFL</a>.</p>
+  </footer>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>

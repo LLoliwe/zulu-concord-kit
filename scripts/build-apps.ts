@@ -4,7 +4,7 @@
  * repo's own erasable-syntax TypeScript, run with node's strip-types.
  * Never hand edit dist/.
  */
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -65,8 +65,10 @@ function buildCore(): string {
   return `${tables}\n${concord}\nexport { meta, classes, personConcords, knownGaps };\n`;
 }
 
-/** main.js: the app's logic + DOM wiring, importing only ./core.js. */
+/** main.js: the app's logic + DOM wiring, importing only ./core.js.
+ *  Shared modules (beads.ts) are concatenated before the app's own files. */
 function buildMain(app: string): string {
+  const shared = readFileSync(join(repoRoot, "apps", "shared", "beads.ts"), "utf8");
   const sources = ["logic.ts", "main.ts"].map((f) =>
     collapseImports(readFileSync(join(repoRoot, "apps", app, f), "utf8"))
   );
@@ -78,10 +80,20 @@ function buildMain(app: string): string {
         .map((m) => `import {${m![1]}} from "./core.js";`)
     ),
   ];
-  const bodies = sources
+  const bodies = [shared, ...sources]
     .map((s) => bare(stripTypes(s)))
     .join("\n");
   return `${imports.join("\n")}\n${bodies}\n`;
+}
+
+/** Copy the self-hosted fonts (and their OFL licences) into an app's dist. */
+function copyFonts(outDir: string): void {
+  const src = join(repoRoot, "apps", "shared", "fonts");
+  const out = join(outDir, "fonts");
+  mkdirSync(out, { recursive: true });
+  for (const f of readdirSync(src)) {
+    copyFileSync(join(src, f), join(out, f));
+  }
 }
 
 function generate(): void {
@@ -91,6 +103,7 @@ function generate(): void {
   for (const app of ["umlungisi", "iqhoshambazo"]) {
     const outDir = join(dist, app);
     mkdirSync(outDir, { recursive: true });
+    copyFonts(outDir);
     writeFileSync(join(outDir, "core.js"), buildCore());
     writeFileSync(join(outDir, "main.js"), buildMain(app));
     writeFileSync(join(outDir, "theme.css"), theme);
@@ -98,7 +111,7 @@ function generate(): void {
       join(outDir, "index.html"),
       readFileSync(join(repoRoot, "apps", app, "index.html"), "utf8")
     );
-    console.log(`build-apps: ${app} -> dist/${app} (core.js, main.js, theme.css, index.html)`);
+    console.log(`build-apps: ${app} -> dist/${app} (core.js, main.js, theme.css, index.html, fonts/)`);
   }
 
   // Self-verify: emitted core.js must carry the generator stamp and the API.
@@ -115,8 +128,21 @@ function generate(): void {
     if (!/rel="stylesheet" href="\.\/theme\.css"/.test(html)) {
       throw new Error(`build-apps: ${app} index.html does not link ./theme.css`);
     }
+    // No external requests at runtime: fonts must be local, no http(s) assets.
+    if (/src="https?:|href="https?:\/\/[^"]*\.(woff2|css|js)"/.test(html)) {
+      throw new Error(`build-apps: ${app} index.html requests an external asset`);
+    }
+    const mainJs = readFileSync(join(dist, app, "main.js"), "utf8");
+    if (!/export function strandFor/.test(mainJs)) {
+      throw new Error(`build-apps: ${app} main.js is missing the shared strand generator`);
+    }
   }
-  console.log("build-apps: self-check ok (API complete, no .ts imports, theme linked)");
+  const css = readFileSync(join(dist, "umlungisi", "theme.css"), "utf8");
+  if (/url\(\s*["']?https?:/.test(css)) throw new Error("build-apps: theme.css requests an external URL");
+  if (!/fonts\/bricolage-grotesque-latin-wght-normal\.woff2/.test(css)) {
+    throw new Error("build-apps: theme.css does not use the self-hosted display font");
+  }
+  console.log("build-apps: self-check ok (API complete, no .ts imports, theme+fonts local, beads bundled)");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

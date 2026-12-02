@@ -1,67 +1,267 @@
 /**
- * iQhoshambazo DOM wiring: round loop and score.
- * Grammar comes from core/ via logic.ts only.
+ * iQhoshambazo DOM wiring, Isigqoko redesign.
+ * Grammar comes from core/ via logic.ts only; strands from shared beads.ts
+ * (bundled ahead of this file, no import needed).
  */
-import { nextRound, checkAnswer, ruleSetStatus } from "./logic.ts";
+import { nextRound, checkAnswer, ruleSetStatus, allRounds } from "./logic.ts";
+import { classes } from "../../core/index.ts";
 
 const question = document.getElementById("question");
-const answerForm = document.getElementById("answer-form");
-const answerInput = document.getElementById("answer");
+const chipsEl = document.getElementById("chips");
 const feedback = document.getElementById("feedback");
-const banner = document.getElementById("rule-status");
+const finishEl = document.getElementById("finish");
+const beltEl = document.getElementById("belt");
+const beltCount = document.getElementById("belt-count");
 
-const state = { round: null, right: 0, wrong: 0 };
+const TOTAL_ROUNDS = 10;
+const BW = 26;
+const BH = 22;
+
+const state = {
+  round: null,
+  roundNo: 1,
+  streak: 0,
+  best: 0,
+  belt: [] as { fill: string; flip: boolean }[],
+  roundsSeen: 0,
+  answered: false,
+  startedAt: Date.now(),
+};
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function polysFor(strand, count, flip): string {
+  const row = strandRow(strand, count, flip);
+  let out = "";
+  for (let i = 0; i < row.length; i++) {
+    const b = row[i];
+    const y0 = b.flip ? 0 : 22;
+    const yTip = b.flip ? 22 : 0;
+    out +=
+      `<polygon class="bead" style="animation-delay:${(i * 30) % 360}ms" ` +
+      `points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+  }
+  return out;
+}
+
+function strandSVG(strand, count, cls): string {
+  return `<svg viewBox="0 0 ${count * BW} ${BH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="${cls || ""}">${polysFor(strand, count, false)}</svg>`;
+}
+
+/** Distractor concords: forms from other classes, never the right one. */
+function chipOptions(round): { form: string; cls: string }[] {
+  const pool = classes.filter((c) => c.class !== round.class).map((c) => ({ form: c.subj1, cls: c.class }));
+  const seen = new Set([round.expected]);
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    const i = Math.floor(Math.random() * pool.length);
+    const cand = pool.splice(i, 1)[0];
+    if (seen.has(cand.form)) continue;
+    seen.add(cand.form);
+    picks.push(cand);
+  }
+  const right = { form: round.expected, cls: round.class };
+  const all = [right, ...picks];
+  // simple deterministic-ish shuffle
+  all.sort(() => Math.random() - 0.5);
+  return all;
+}
+
 function showRound(round): void {
   state.round = round;
+  state.answered = false;
+  state.roundsSeen += 1;
+  const st = strandFor(round.class);
   if (question) {
     question.innerHTML =
-      `<span class="noun-class">Give the subject concord for</span>` +
+      `<span class="class-chip">class ${esc(round.class)}</span>` +
+      `<span class="class-chip">${esc(round.prefix)}</span>` +
+      `<span class="gloss">&ldquo;${esc(round.gloss)}&rdquo; — pick the subject concord that threads:</span>` +
       `<strong class="noun-display">${esc(round.noun)}</strong>` +
-      `<span class="noun-class">&ldquo;${esc(round.gloss)}&rdquo; &middot; class ${esc(round.class)}, prefix ${esc(round.prefix)}</span>`;
+      `<div class="strandline" style="margin-top:0.75rem">${strandSVG(st, 14, "thread")}</div>`;
+  }
+  if (chipsEl) {
+    chipsEl.innerHTML = "";
+    for (const opt of chipOptions(round)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip drop";
+      btn.setAttribute("aria-label", `concord ${opt.form}`);
+      const bead = strandFor(opt.cls);
+      btn.innerHTML =
+        `<svg class="chip-bead" viewBox="0 0 30 26" aria-hidden="true">${chipBead(bead)}</svg>` +
+        `<span><span class="chip-form">${esc(opt.form)}-</span><br><span class="chip-sub">bead</span></span>`;
+      btn.addEventListener("click", () => answer(opt.form, btn));
+      chipsEl.appendChild(btn);
+    }
   }
   if (feedback) feedback.innerHTML = "";
-  if (answerInput) answerInput.value = "";
-  if (answerInput) answerInput.focus();
+  updateCounters();
 }
 
-function updateScore(): void {
-  const right = document.getElementById("score-right");
-  const wrong = document.getElementById("score-wrong");
-  if (right) right.textContent = String(state.right);
-  if (wrong) wrong.textContent = String(state.wrong);
+function chipBead(strand): string {
+  const c = strandRow(strand, 1)[0];
+  const y0 = c.flip ? 0 : 26;
+  const yTip = c.flip ? 26 : 0;
+  return `<polygon points="3,${y0} 15,${yTip} 27,${y0}" fill="${c.flip ? "#FFFFFF" : c.fill}" stroke="#15110E" stroke-width="2" />`;
 }
 
-if (banner) banner.textContent = ruleSetStatus();
+function answer(form, btn): void {
+  const round = state.round;
+  if (!round || state.answered) return;
+  state.answered = true;
+  const result = checkAnswer(round, form);
+  if (chipsEl) for (const b of chipsEl.querySelectorAll("button")) b.disabled = true;
+  if (btn) btn.classList.add("chosen");
 
-if (answerForm && answerInput) {
-  answerForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const round = state.round;
-    if (!round) return;
-    const result = checkAnswer(round, answerInput.value);
-    if (result.right) state.right += 1;
-    else state.wrong += 1;
-    updateScore();
-    if (feedback) {
-      feedback.innerHTML = result.right
-        ? `<p class="verdict right">Right &mdash; ${esc(result.expected)} is the draft rule for this noun.</p>`
-        : `<p class="verdict wrong">Not this one &mdash; the draft rule expects <strong>${esc(result.expected)}</strong> (check this with a teacher).</p>`;
-      feedback.innerHTML +=
-        `<p class="rule-text">${esc(result.rule)}</p>` +
-        (result.sourceUrl
-          ? `<p>source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">${esc(result.sourceUrl)}</a></p>`
-          : `<p>no source (this rule should not exist)</p>`);
+  const strand = strandFor(round.class);
+  if (result.right) {
+    state.streak += 1;
+    // the bead is taken from the noun's own strand, at the streak position
+    state.belt.push({
+      fill: beadHex(beadAt(strand, state.belt.length)),
+      flip: strand.orientation === "down",
+    });
+  } else {
+    state.streak = 0;
+    state.belt.pop(); // a wrong answer drops a bead out of the belt
+  }
+  state.best = Math.max(state.best, state.streak);
+  drawBelt();
+  updateCounters();
+
+  if (feedback) {
+    feedback.innerHTML =
+      `<p class="verdict ${result.right ? "match" : "mismatch"}">${result.right
+        ? "Iyahlangana — the bead locks onto the strand."
+        : "Iyawa — the bead drops out of the belt."}</p>` +
+      `<p class="verdict-sub">${esc(result.rule)}</p>` +
+      (result.sourceUrl
+        ? `<p class="source-note">source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">${esc(result.sourceUrl)}</a></p>`
+        : `<p class="source-note">no source — this rule should not exist</p>`);
+  }
+
+  if (state.roundsSeen >= TOTAL_ROUNDS) {
+    finishRun();
+  } else {
+    state.roundNo += 1;
+    setTimeout(() => showRound(nextRound(Math.random(), round.noun)), 650);
+  }
+}
+
+function updateCounters(): void {
+  const r = document.getElementById("score-round");
+  const s = document.getElementById("score-streak");
+  const p = document.getElementById("score-pace");
+  if (r) r.textContent = String(Math.min(state.roundNo, TOTAL_ROUNDS));
+  if (s) s.textContent = String(state.streak);
+  if (p) {
+    const elapsed = (Date.now() - state.startedAt) / 1000;
+    const per = state.roundsSeen > 0 ? elapsed / state.roundsSeen : 0;
+    p.textContent = per > 0 ? per.toFixed(1) : "–";
+  }
+}
+
+function drawBelt(): void {
+  if (!beltEl) return;
+  const n = state.belt.length;
+  if (beltCount) beltCount.textContent = `${n} bead${n === 1 ? "" : "s"}`;
+  if (n === 0) {
+    beltEl.innerHTML = `<p class="belt-empty">Correct answers add beads here. Ten rounds, one belt.</p>`;
+    return;
+  }
+  let polys = "";
+  for (let i = 0; i < n; i++) {
+    const b = state.belt[i];
+    const y0 = b.flip ? 0 : 22;
+    const yTip = b.flip ? 22 : 0;
+    polys +=
+      `<polygon class="bead" style="animation-delay:${i * 40}ms" ` +
+      `points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+  }
+  beltEl.innerHTML =
+    `<svg viewBox="0 0 ${n * BW} ${BH}" preserveAspectRatio="xMidYMin meet" class="drop" aria-label="belt with ${n} beads">${polys}</svg>`;
+}
+
+/** The finished belt: drawn from the real answers, exported as PNG. */
+function finishRun(): void {
+  const beads = state.belt.slice();
+  if (!finishEl) return;
+  finishEl.innerHTML =
+    `<h2 class="display">Isigege siphelele — the belt is done.</h2>` +
+    `<p class="verdict-sub">${beads.length} of ${TOTAL_ROUNDS} beads held. Best streak: ${state.best}. ` +
+    `Every bead is a concord you checked against the draft rules — keep the belt as a record, and check the rules with a speaker.</p>` +
+    `<div class="belt-final">${beltSVG(beads)}</div>` +
+    `<button type="button" id="export-png">Thwebula — download the belt (PNG)</button>`;
+  finishEl.hidden = false;
+  const btn = document.getElementById("export-png");
+  if (btn) btn.addEventListener("click", () => exportBelt(beads));
+  finishEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function beltSVG(beads): string {
+  if (beads.length === 0) return `<p class="belt-empty">No beads held this run — the belt is empty. Try again; the rules are draft, the game is kind.</p>`;
+  let polys = "";
+  for (let i = 0; i < beads.length; i++) {
+    const b = beads[i];
+    const y0 = b.flip ? 0 : 22;
+    const yTip = b.flip ? 22 : 0;
+    polys += `<polygon class="bead" points="${i * BW},${y0} ${i * BW + BW / 2},${yTip} ${i * BW + BW},${y0}" fill="${b.fill}" />`;
+  }
+  return `<svg viewBox="0 0 ${beads.length * BW} ${BH}" preserveAspectRatio="xMidYMin meet" class="locked" aria-label="finished belt, ${beads.length} beads">${polys}</svg>`;
+}
+
+function exportBelt(beads): void {
+  const scale = 4;
+  const w = Math.max(beads.length, 1) * BW * scale;
+  const h = (BH + 26) * scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.fillStyle = "#F2EADB";
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < beads.length; i++) {
+    const b = beads[i];
+    const x = i * BW * scale;
+    ctx.beginPath();
+    if (b.flip) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + (BW / 2) * scale, BH * scale);
+      ctx.lineTo(x + BW * scale, 0);
+    } else {
+      ctx.moveTo(x, BH * scale);
+      ctx.lineTo(x + (BW / 2) * scale, 0);
+      ctx.lineTo(x + BW * scale, BH * scale);
     }
-    showRound(nextRound(Math.random(), round.noun));
+    ctx.closePath();
+    ctx.fillStyle = b.fill;
+    ctx.fill();
+    ctx.lineWidth = 2 * scale;
+    ctx.strokeStyle = "#15110E";
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#15110E";
+  ctx.font = `${10 * scale}px sans-serif`;
+  ctx.fillText("isigege — iQhoshambazo draft belt (rules unverified by a speaker)", 0, (BH + 16) * scale);
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "isigege-belt.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   });
 }
 
-if (question && answerForm) {
+if (chipsEl && question) {
+  const statusEl = document.getElementById("rule-status");
+  if (statusEl) statusEl.textContent = ruleSetStatus();
+  // warm the rounds list once so allRounds is exercised
+  allRounds();
   showRound(nextRound(Math.random()));
-  updateScore();
 }
