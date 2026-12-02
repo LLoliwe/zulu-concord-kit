@@ -531,3 +531,6 @@ h1.display {
   .finish #export-png { grid-column: 1 / -1; justify-self: start; margin-top: 1.5rem; }
 }
 @media (max-width: 979px) { .shell { min-height: 0; } }
+
+#next-round { margin-top: .75rem; background: var(--ink); color: var(--paper); border: 0; padding: .7rem 1.4rem; font: 700 1rem var(--body, inherit); cursor: pointer; }
+.feedback { min-height: 0; }

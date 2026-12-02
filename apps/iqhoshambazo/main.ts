@@ -149,11 +149,22 @@ function answer(form, btn): void {
         : `<p class="source-note">no source — this rule should not exist</p>`);
   }
 
-  if (state.roundsSeen >= TOTAL_ROUNDS) {
-    finishRun();
-  } else {
-    state.roundNo += 1;
-    setTimeout(() => showRound(nextRound(Math.random(), round.noun)), 650);
+  const last = state.roundsSeen >= TOTAL_ROUNDS;
+  if (feedback) {
+    const next = document.createElement("button");
+    next.type = "button";
+    next.id = "next-round";
+    next.textContent = last ? "Next: see the belt" : "Next";
+    next.addEventListener("click", () => {
+      if (last) {
+        finishRun();
+      } else {
+        state.roundNo += 1;
+        showRound(nextRound(Math.random(), round.noun));
+      }
+    });
+    feedback.appendChild(next);
+    next.focus();
   }
 }
 
