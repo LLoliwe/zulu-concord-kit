@@ -1,6 +1,6 @@
 /* ============================================================
    Isigqoko — bead grammar as visual system
-   Ground: unbleached cotton. Ink: near-black warm.
+   Ground: pure white. Ink: true black.
    Flat bead palette only. No gradients, glow, shadows, blur.
    Hard 2px rules, asymmetric grid, big type off the grid.
    ============================================================ */
@@ -35,9 +35,9 @@
 }
 
 :root {
-  --paper: #f2eadb;
-  --paper-deep: #e9dfc8;
-  --ink: #15110e;
+  --paper: #ffffff;
+  --paper-deep: #ffffff;
+  --ink: #000000;
   --bead-royal: #1d4e89;
   --bead-signal: #d1232a;
   --bead-green: #00743f;
@@ -191,11 +191,8 @@ h1.display {
   margin: 0.4rem 0 0.5rem -0.04em;
 }
 .kicker {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  border-bottom: none;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 .lede { max-width: 38ch; font-size: 1.02rem; }
 
@@ -218,14 +215,13 @@ h1.display {
   width: 100%;
   padding: 0.1em 0 0.15em;
 }
+#giant-phrase { font-size: clamp(2.4rem, 7.2vw, 6.2rem); line-height: 1.02; padding-bottom: 0.1em; }
 #giant-noun { font-size: clamp(2.4rem, 12vw, 6.2rem); line-height: 1.05; }
 #giant-verb { font-size: clamp(1.6rem, 8vw, 4rem); line-height: 1.1; }
 .giant-input::placeholder { color: color-mix(in srgb, var(--ink) 28%, var(--paper)); }
 .hero .field-label {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
   margin-bottom: 0.15rem;
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
@@ -240,10 +236,8 @@ h1.display {
 }
 .strandline { margin: 0 0 0.9rem; }
 .strandline .strand-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
   margin-bottom: 0.3rem;
   display: block;
 }
@@ -296,7 +290,7 @@ h1.display {
   border-bottom: 1px solid var(--ink);
 }
 .candidate-list .mini-strand { width: 84px; height: 18px; flex: none; }
-.candidate-list .cls { font-weight: 800; font-size: 0.8rem; letter-spacing: 0.06em; }
+.candidate-list .cls { font-weight: 700; font-size: 0.85rem; }
 .candidate-list .form {
   font-family: var(--display);
   font-weight: 800;
@@ -328,26 +322,29 @@ h1.display {
   line-height: 1;
 }
 .counters .counter span {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-/* ---------- round (drill) ---------- */
+/* ---------- round (drill): the noun is the shop board ---------- */
 
 .round {
   border-top: var(--rule);
-  padding-top: 1.25rem;
+  padding-top: 1rem;
+  min-height: 45svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .round .noun-display {
   display: block;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(2.6rem, 13vw, 5.5rem);
-  line-height: 1;
+  font-size: clamp(3.2rem, 16vw, 16rem);
+  line-height: 0.9;
   letter-spacing: -0.03em;
-  margin: 0.2rem 0 0.35rem -0.03em;
+  margin: 0.1rem 0 0.3rem -0.03em;
+  overflow-wrap: break-word;
 }
 .round .gloss { font-size: 1rem; }
 .round .class-chip {
@@ -384,7 +381,6 @@ h1.display {
   font-size: 1.35rem;
   line-height: 1;
 }
-.chip .chip-sub { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .chip:hover { transform: translateY(-3px); background: var(--bead-white); }
 .chip[disabled] { opacity: 0.45; cursor: default; transform: none; }
 .chip.chosen { background: var(--bead-yellow); }
@@ -396,22 +392,16 @@ h1.display {
 /* ---------- the belt (drill) ---------- */
 
 .belt-wrap { margin-top: 2rem; border-top: var(--rule); padding-top: 0.8rem; }
-.belt-label {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  display: flex;
-  justify-content: space-between;
-}
 .belt { width: 100%; height: 44px; }
 .belt svg { width: 100%; height: 44px; }
 .belt-empty { font-size: 0.85rem; padding: 0.5rem 0; }
 
-.finish { border: var(--rule); padding: 1.25rem; background: var(--bead-white); margin-top: 1.5rem; }
+.finish { border: none; border-top: 4px solid var(--ink); padding: 1.25rem 0 0; margin-top: 1.5rem; }
+.finish .belt-final { height: 96px; }
+.finish .belt-final svg { height: 96px; }
 .finish h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1; }
-.finish .belt-final { width: 100%; height: 64px; margin: 1rem 0; }
-.finish .belt-final svg { width: 100%; height: 64px; }
+.finish .belt-final { width: 100%; height: 96px; margin: 1rem 0; }
+.finish .belt-final svg { width: 100%; height: 96px; }
 
 /* ---------- footer: full draft wording + colour-meaning care ---------- */
 
@@ -422,7 +412,7 @@ h1.display {
   font-size: 0.82rem;
   max-width: 72ch;
 }
-.footer h2 { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.footer h2 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
 .footer p { margin-bottom: 0.6rem; }
 .footer .sources { font-size: 0.75rem; }
 .footer .sources a { word-break: break-all; }
@@ -470,10 +460,40 @@ h1.display {
 
 /* 380px and below: nothing may overflow horizontally */
 @media (max-width: 380px) {
-  .main-col { padding: 1rem 0.75rem 2rem; }
+  .main-col { padding: 1rem 0.75rem 1rem; }
   .masthead { padding: 0.6rem 0.75rem; }
   .footer { padding: 1rem 0.75rem 1.5rem; }
-  .chips { gap: 0.6rem; }
+  .chips { gap: 0.6rem; margin-bottom: 0; }
   .chip { min-width: 45%; }
   h1.display { font-size: 2.4rem; }
+  .belt-wrap { margin-top: 0.75rem; }
+  .drill-col { display: flex; flex-direction: column; }
 }
+
+/* ---------- data-state visual distinctions (drill) ----------
+   mismatch: broken strand gap colour; wrong-answer chip: invert + signal border */
+
+[data-state="mismatch"] .strandline svg {
+  /* gap bead rendered as red ghost via JS; reinforce at SVG level */
+}
+[data-state="mismatch"] .lockbar {
+  border-top-style: dashed;
+  border-top-color: var(--bead-signal);
+  border-top-width: 3px;
+}
+[data-state="wrong"] .chip.chosen {
+  background: var(--bead-signal);
+  color: var(--bead-white);
+  border-color: var(--bead-signal);
+}
+[data-state="wrong"] .chip.chosen .chip-bead polygon {
+  fill: var(--bead-white) !important;
+  stroke: var(--bead-signal);
+}
+/* correct answer: lock the chip with a thick ink border */
+[data-state="right"] .chip.chosen {
+  background: var(--bead-yellow);
+  border-width: 3px;
+}
+
+.round .class-line { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }

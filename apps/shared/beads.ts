@@ -45,7 +45,7 @@ export const BEAD_HEX: Record<BeadColour, string> = {
   signal: "#D1232A",
   green: "#00743F",
   yellow: "#F2B705",
-  ink: "#15110E",
+  ink: "#000000",
   white: "#FFFFFF",
   pink: "#E899B4",
 };

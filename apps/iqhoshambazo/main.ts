@@ -85,8 +85,7 @@ function showRound(round): void {
   const st = strandFor(round.class);
   if (question) {
     question.innerHTML =
-      `<span class="class-chip">class ${esc(round.class)}</span>` +
-      `<span class="class-chip">${esc(round.prefix)}</span>` +
+      `<span class="class-line">Class ${esc(round.class)} &middot; ${esc(round.prefix)}</span> ` +
       `<span class="gloss">&ldquo;${esc(round.gloss)}&rdquo; — pick the subject concord that threads:</span>` +
       `<strong class="noun-display">${esc(round.noun)}</strong>` +
       `<div class="strandline" style="margin-top:0.75rem">${strandSVG(st, 14, "thread")}</div>`;
@@ -101,7 +100,7 @@ function showRound(round): void {
       const bead = strandFor(opt.cls);
       btn.innerHTML =
         `<svg class="chip-bead" viewBox="0 0 30 34" aria-hidden="true">${chipBead(bead)}</svg>` +
-        `<span><span class="chip-form">${esc(opt.form)}-</span><br><span class="chip-sub">bead</span></span>`;
+        `<span><span class="chip-form">${esc(opt.form)}-</span></span>`;
       btn.addEventListener("click", () => answer(opt.form, btn));
       chipsEl.appendChild(btn);
     }
@@ -112,7 +111,7 @@ function showRound(round): void {
 
 function chipBead(strand): string {
   const c = strandRow(strand, 1)[0];
-  return `<polygon points="${tri(3, 24, 34, c.flip)}" fill="${c.fill}" stroke="#15110E" stroke-width="2" />`;
+  return `<polygon points="${tri(3, 24, 34, c.flip)}" fill="${c.fill}" stroke="#000000" stroke-width="2" />`;
 }
 
 function answer(form, btn): void {
@@ -146,7 +145,7 @@ function answer(form, btn): void {
         : "Iyawa — the bead drops out of the belt."}</p>` +
       `<p class="verdict-sub">${esc(result.rule)}</p>` +
       (result.sourceUrl
-        ? `<p class="source-note">source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">${esc(result.sourceUrl)}</a></p>`
+        ? `<p class="source-note">source: <a href="${esc(result.sourceUrl)}" target="_blank" rel="noopener">Zulu grammar, Wikipedia</a></p>`
         : `<p class="source-note">no source — this rule should not exist</p>`);
   }
 
@@ -225,7 +224,7 @@ function exportBelt(beads): void {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.fillStyle = "#F2EADB";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < beads.length; i++) {
     const b = beads[i];
@@ -244,10 +243,10 @@ function exportBelt(beads): void {
     ctx.fillStyle = b.fill;
     ctx.fill();
     ctx.lineWidth = 2 * scale;
-    ctx.strokeStyle = "#15110E";
+    ctx.strokeStyle = "#000000";
     ctx.stroke();
   }
-  ctx.fillStyle = "#15110E";
+  ctx.fillStyle = "#000000";
   ctx.font = `${10 * scale}px sans-serif`;
   ctx.fillText("isigege — iQhoshambazo draft belt (rules unverified by a speaker)", 0, (BH + 16) * scale);
   canvas.toBlob((blob) => {
@@ -283,13 +282,13 @@ function renderSideBand(strand): void {
     const x = col * 120;
     const y = Math.floor(i / 2) * 104;
     const flip = (strand.orientation === "down") !== (col === 1);
-    v += `<polygon transform="translate(0 ${y})" points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+    v += `<polygon transform="translate(0 ${y})" points="${tri(x, 120, 104, flip)}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
   }
   const n = 18;
   let h = "";
   for (let i = 0; i < n; i++) {
     const fill = beadHex(beadAt(strand, i));
-    h += `<polygon points="${tri(i * 60, 60, 48, strand.orientation === "down")}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+    h += `<polygon points="${tri(i * 60, 60, 48, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
   }
   sideBand.innerHTML =
     `<svg class="band-v" viewBox="0 0 240 ${rows * 104}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">${v}</svg>` +

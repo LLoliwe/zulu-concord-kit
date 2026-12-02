@@ -52,14 +52,14 @@ function strandSVG(strand, opts): string {
       // visible gap: a dashed ghost bead where the weave should be
       polys +=
         `<polygon class="bead"${style} points="${tri(i * BW + 2, BW - 4, BH, row[i].flip)}" fill="none" ` +
-        `stroke="#15110E" stroke-width="2" stroke-dasharray="6 6" />`;
+        `stroke="#000000" stroke-width="2" stroke-dasharray="6 6" />`;
       continue;
     }
     const b = row[i];
     if (hollow) {
       polys +=
         `<polygon class="bead hollow"${style} points="${tri(i * BW, BW, BH, b.flip)}" fill="none" ` +
-        `stroke="#15110E" stroke-width="3" stroke-dasharray="8 6" />`;
+        `stroke="#000000" stroke-width="3" stroke-dasharray="8 6" />`;
       continue;
     }
     polys +=
@@ -139,7 +139,7 @@ function miniPolys(strand): string {
   let out = "";
   for (let i = 0; i < row.length; i++) {
     const b = row[i];
-    out += `<polygon points="${tri(i * 20, 20, 34, b.flip)}" fill="${b.fill}" stroke="#15110E" stroke-width="2" />`;
+    out += `<polygon points="${tri(i * 20, 20, 34, b.flip)}" fill="${b.fill}" stroke="#000000" stroke-width="2" />`;
   }
   return out;
 }
@@ -163,7 +163,7 @@ function renderSideBand(strand): void {
       const idx = i * 2 + col;
       const fill = beadHex(beadAt(strand, idx));
       const flip = (strand.orientation === "down") !== (col === 1);
-      v += `<polygon points="${tri(col * colW, colW, rowH, flip)}" transform="translate(0 ${i * rowH})" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+      v += `<polygon points="${tri(col * colW, colW, rowH, flip)}" transform="translate(0 ${i * rowH})" fill="${fill}" stroke="#000000" stroke-width="3" />`;
     }
   }
   // horizontal band: big triangles, 84 wide, 112 tall, edge to edge
@@ -171,7 +171,7 @@ function renderSideBand(strand): void {
   let h = "";
   for (let i = 0; i < n; i++) {
     const fill = beadHex(beadAt(strand, i));
-    h += `<polygon points="${tri(i * 84, 84, 112, strand.orientation === "down")}" fill="${fill}" stroke="#15110E" stroke-width="3" />`;
+    h += `<polygon points="${tri(i * 84, 84, 112, strand.orientation === "down")}" fill="${fill}" stroke="#000000" stroke-width="3" />`;
   }
   sideBand.innerHTML =
     `<svg class="band-v" viewBox="0 0 ${2 * colW} ${rows * rowH}" preserveAspectRatio="xMidYMin slice" ` +

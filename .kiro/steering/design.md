@@ -8,7 +8,7 @@ Noun-class agreement is the product. Zulu beadwork is a coded visual grammar bui
 Cultural care: bead colour meanings differ by region and maker. Never print a fixed "red means X" meaning. Use the palette and the triangle grammar as a visual system and say once, in the footer, that meanings are regional (sources: Museums Victoria article 16600, Horniman Museum object HC.1999.1024, Missions Museum Germany Zulu beadwork page).
 
 ## Visual system
-- Ground: unbleached cotton / ivory (#F2EADB range). Ink: near-black warm (#15110E). Bead palette, flat only: royal blue, signal red, green, yellow, black, white, optional pink. No gradients, no glow, no drop shadows, no blur.
+- Ground: pure white #FFFFFF. Ink: true black #000000. No ivory, cream, beige or any off-white anywhere (owner rule, 2026-12-02). Colour lives only on the beads: royal blue, signal red, green, yellow, black, white (white beads carry an ink outline). Flat only. No gradients, no glow, no shadows, no blur.
 - Layout: asymmetric, edge-to-edge, hard 2px ink rules, big type that bleeds off the grid. NOT a centred column of rounded cards. Mobile first at 380px, then widen to a 12-column desktop with a full-height bead strand running as a structural band.
 - Type: real self-hosted fonts (woff2 in apps/shared/fonts, SIL OFL licences included). A characterful variable display face for the noun and headings, plus a clean text face. Support Zulu text (no missing glyphs). Noun is set huge.
 - Class identity: 15 classes map deterministically to 15 distinct strands (orientation x colour pair x rhythm). Pure function, unit tested for uniqueness and determinism.
