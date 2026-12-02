@@ -322,8 +322,8 @@ function ledgerHTML(): string {
         `<tr class="${r.right ? "ok" : "miss"}"><td class="n">${r.n}</td>` +
         `<td class="noun">${esc(r.noun)}<span class="g">${esc(r.gloss)}</span></td>` +
         `<td class="cl">class ${esc(r.cls)}</td>` +
-        `<td class="pick">${esc(r.given)}-${r.hinted ? " <span class=\"hint-tag\">hint</span>" : ""}</td>` +
-        `<td class="rule">${r.right ? "locked" : esc(r.expected) + "-"}</td>` +
+        `<td class="pick">${esc(r.given)}<i class="hy"></i>${r.hinted ? " <span class=\"hint-tag\">hint</span>" : ""}</td>` +
+        `<td class="rule">${r.right ? "locked" : esc(r.expected) + '<i class="hy"></i>'}</td>` +
         `<td class="mk">${miniBead(r.fill, r.flip, r.right)}</td></tr>`
     )
     .join("");
@@ -340,13 +340,13 @@ function ledgerHTML(): string {
       const first = state.log.find((r) => r.cls === c);
       const share = Math.round((100 * t.all) / state.log.length);
       const ticks = state.log.filter((r) => r.cls === c).map((r) => miniBead(r.fill, r.flip, r.right)).join("");
-      return `<li>${miniBead(first.fill, first.flip, true)}<span class="tc">Class ${esc(String(c))} <em>${esc(t.prefix)}</em><span class="ticks">${ticks}</span></span><span class="tn">${t.ok}/${t.all}</span><span class="ts">${share}%</span></li>`;
+      return `<li>${miniBead(first.fill, first.flip, true)}<span class="tc">Class ${esc(String(c))} <em>${hy(esc(t.prefix))}</em><span class="ticks">${ticks}</span></span><span class="tn">${t.ok}/${t.all}</span><span class="ts">${share}%</span></li>`;
     })
     .join("");
   return (
     `<div class="ledger"><div class="tally-head"><span>By class</span><span>Held</span><span>Share of run</span></div><ul class="tally">${tally}</ul>` +
-    `<h3>Record</h3>` +
-    `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    `<details class="record"><summary>Record, ${state.log.length} moves</summary>` +
+    `<table><thead><tr><th>#</th><th>noun</th><th>class</th><th>you</th><th>rule</th><th></th></tr></thead><tbody>${rows}</tbody></table></details></div>`
   );
 }
 

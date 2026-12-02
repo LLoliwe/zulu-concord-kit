@@ -306,3 +306,27 @@ button.link:hover { transform: none; }
   .moves { display: none; }
   .belt-wrap .belt svg { width: 100%; height: auto; max-height: 56px; }
 }
+
+/* Round 17: quiet finish. Record is collapsed, tally rows are one line, play again sits at the foot of the left column */
+.record { margin-top: 18px; border-top: var(--hair); }
+.record summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; }
+.record summary::-webkit-details-marker { display: none; }
+.record summary::after { content: "Show"; margin-left: auto; font-weight: 400; font-size: 14px; text-decoration: underline; text-underline-offset: .2em; }
+.record[open] summary::after { content: "Hide"; }
+.tally li .tc { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.tally .ticks { margin-top: 0; margin-left: auto; }
+.tally li { padding: 5px 0; }
+@media (min-width: 980px) {
+  .finish { align-items: stretch; }
+  .finish-head { display: flex; flex-direction: column; }
+  .finish-head .late { margin-top: auto; align-self: flex-start; min-width: 240px; }
+  .finish-body { padding-bottom: 20px; }
+}
+@media (max-width: 979px) {
+  .chips { margin-top: 28px; }
+  .round .gloss { font-size: 18px; }
+  .noun-display { font-size: 56px; line-height: 54px; }
+}
+.tally li { min-height: 38px; }
+.tally .tc, .tally .tc em { white-space: nowrap; }
+@media (max-width: 979px) { .tally .ticks { display: none; } .tally li { grid-template-columns: 28px 1fr auto 64px; } }
