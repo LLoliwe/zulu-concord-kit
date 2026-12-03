@@ -26,7 +26,7 @@ You need Node 22.18 or newer, which runs the TypeScript directly. There are no d
 git clone https://github.com/LLoliwe/zulu-concord-kit.git
 cd zulu-concord-kit
 npm run gen     # rebuild core/generated/tables.ts from rules/concords.json
-npm test        # 62 tests
+npm test        # 68 tests, including property-based tests
 npm run build   # writes dist/iqhoshambazo and dist/umlungisi
 ```
 
