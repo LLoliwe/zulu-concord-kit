@@ -72,8 +72,8 @@ function strandSVG(strand, count, cls): string {
 
 /** Distractor concords: forms from other classes, never the right one. */
 function chipOptions(round): { form: string; cls: string }[] {
-  // drawn from the run's seed, never Math.random, so challenge links replay exactly
-  return seededChips(round, runSeed, state.roundNo);
+ // drawn from the run's seed, never Math.random, so challenge links replay exactly
+ return seededChips(round, runSeed, state.roundNo);
 }
 
 function showRound(round): void {
@@ -426,12 +426,9 @@ function exportBelt(_beads): void {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const cs = getComputedStyle(document.body);
-  const pageBg = cs.backgroundColor || "#ffffff";
-  const pageInk = cs.color || "#000000";
-  ctx.fillStyle = pageBg;
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = pageInk;
+  ctx.fillStyle = "#000000";
   ctx.font = `700 ${12 * scale}px "Public Sans", sans-serif`;
   ctx.fillText(`iQhoshambazo: ${held} of ${log.length} beads held`, pad, pad + 10 * scale);
   const top = pad + 22 * scale;
@@ -445,7 +442,7 @@ function exportBelt(_beads): void {
     ctx.lineTo(x + (BW / 2) * scale, yTip);
     ctx.lineTo(x + BW * scale, y0);
     ctx.closePath();
-    ctx.strokeStyle = pageInk;
+    ctx.strokeStyle = "#000000";
     if (log[i].right) {
       ctx.fillStyle = log[i].fill;
       ctx.fill();
@@ -458,7 +455,7 @@ function exportBelt(_beads): void {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  ctx.fillStyle = pageInk;
+  ctx.fillStyle = "#000000";
   ctx.font = `400 ${8 * scale}px "Public Sans", sans-serif`;
   const footer = "Draft rules, not checked by a speaker. Dashed = missed move.";
   ctx.fillText(footer, pad, top + BH * scale + 16 * scale);
