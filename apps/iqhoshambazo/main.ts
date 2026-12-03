@@ -3,7 +3,7 @@
  * Grammar comes from core/ via logic.ts only; strands from shared beads.ts
  * (bundled ahead of this file, no import needed).
  */
-import { checkAnswer, ruleSetStatus, allRounds, seededRounds, parseChallengeHash } from "./logic.ts";
+import { checkAnswer, ruleSetStatus, allRounds, seededRounds, seededChips, parseChallengeHash } from "./logic.ts";
 import { classes } from "../../core/index.ts";
 
 const question = document.getElementById("question");
@@ -72,21 +72,8 @@ function strandSVG(strand, count, cls): string {
 
 /** Distractor concords: forms from other classes, never the right one. */
 function chipOptions(round): { form: string; cls: string }[] {
-  const pool = classes.filter((c) => c.class !== round.class).map((c) => ({ form: c.subj1, cls: c.class }));
-  const seen = new Set([round.expected]);
-  const picks = [];
-  while (picks.length < 3 && pool.length) {
-    const i = Math.floor(Math.random() * pool.length);
-    const cand = pool.splice(i, 1)[0];
-    if (seen.has(cand.form)) continue;
-    seen.add(cand.form);
-    picks.push(cand);
-  }
-  const right = { form: round.expected, cls: round.class };
-  const all = [right, ...picks];
-  // simple deterministic-ish shuffle
-  all.sort(() => Math.random() - 0.5);
-  return all;
+ // drawn from the run's seed, never Math.random, so challenge links replay exactly
+ return seededChips(round, runSeed, state.roundNo);
 }
 
 function showRound(round): void {
@@ -439,9 +426,12 @@ function exportBelt(_beads): void {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.fillStyle = "#ffffff";
+  const cs = getComputedStyle(document.body);
+  const pageBg = cs.backgroundColor || "#ffffff";
+  const pageInk = cs.color || "#000000";
+  ctx.fillStyle = pageBg;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = pageInk;
   ctx.font = `700 ${12 * scale}px "Public Sans", sans-serif`;
   ctx.fillText(`iQhoshambazo: ${held} of ${log.length} beads held`, pad, pad + 10 * scale);
   const top = pad + 22 * scale;
@@ -455,7 +445,7 @@ function exportBelt(_beads): void {
     ctx.lineTo(x + (BW / 2) * scale, yTip);
     ctx.lineTo(x + BW * scale, y0);
     ctx.closePath();
-    ctx.strokeStyle = "#000000";
+    ctx.strokeStyle = pageInk;
     if (log[i].right) {
       ctx.fillStyle = log[i].fill;
       ctx.fill();
@@ -468,7 +458,7 @@ function exportBelt(_beads): void {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = pageInk;
   ctx.font = `400 ${8 * scale}px "Public Sans", sans-serif`;
   const footer = "Draft rules, not checked by a speaker. Dashed = missed move.";
   ctx.fillText(footer, pad, top + BH * scale + 16 * scale);
