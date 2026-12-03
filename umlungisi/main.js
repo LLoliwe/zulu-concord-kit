@@ -364,7 +364,7 @@ function render(report) {
     : "";
 
   const reading =
-    `<aside class="reading" aria-label="the reading"><h3>Ukufunda: the reading</h3><dl>` +
+    `<aside class="reading" aria-label="the reading"><h2 class="reading-h">Ukufunda: the reading</h2><dl>` +
     `<div><dt>noun</dt><dd>${esc(report.noun || "·")}</dd></div>` +
     `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
     `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "·"}</dd></div>` +

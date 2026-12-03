@@ -6,10 +6,19 @@
   <meta name="color-scheme" content="light">
   <title>uMlungisi: check the weave</title>
   <link rel="stylesheet" href="./theme.css">
+  <style>
+    /* a11y/CLS fix 2026/12/03, kept out of theme.css: the wordmark is the page h1 (same look), and the stage reserves
+       the height the first reading fills on load (measured 799 to 823px at 360 to 390, 716 at 768, 530 at 1280+), so the footer doesn't jump. */
+    h1.wordmark { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; }
+    .reading .reading-h { font-size: 17px; font-weight: 600; margin: 0; padding: 12px 0 10px; } /* same look as theme .reading h3 */
+    .stage { min-height: 820px; }
+    @media (min-width: 700px) { .stage { min-height: 720px; } }
+    @media (min-width: 1024px) { .stage { min-height: 530px; } }
+  </style>
 </head>
 <body>
   <header class="masthead">
-    <span class="wordmark">uMlungisi</span>
+    <h1 class="wordmark">uMlungisi</h1>
     <nav aria-label="apps"><a href="../iqhoshambazo/index.html">iQhoshambazo</a></nav>
   </header>
 
@@ -25,7 +34,7 @@
         </div>
       </form>
 
-      <section id="stage" class="stage" aria-live="polite" hidden></section>
+      <section id="stage" class="stage" aria-live="polite"></section>
     </main>
   </div>
 

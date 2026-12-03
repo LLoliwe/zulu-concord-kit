@@ -254,6 +254,31 @@ export function parseChallengeHash(hash) {
 
 
 /**
+ * seededChips(round, seed, roundNo): the four concord choices for one round,
+ * fixed by the challenge seed and the round number. Same seed, same chips,
+ * same order, so a shared challenge link is the same challenge.
+ */
+export function seededChips(round, seed, roundNo) {
+  const rand = mulberry32(((seed >>> 0) ^ Math.imul(roundNo + 1, 0x9e3779b1)) >>> 0);
+  const pool = classes.filter((c) => c.class !== round.class).map((c) => ({ form: c.subj1, cls: c.class }));
+  const seen = new Set([round.expected]);
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    const i = Math.floor(rand() * pool.length);
+    const cand = pool.splice(i, 1)[0];
+    if (seen.has(cand.form)) continue;
+    seen.add(cand.form);
+    picks.push(cand);
+  }
+  const all = [{ form: round.expected, cls: round.class }, ...picks];
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
+/**
  * iQhoshambazo DOM wiring, Isigqoko redesign.
  * Grammar comes from core/ via logic.ts only; strands from shared beads.ts
  * (bundled ahead of this file, no import needed).
@@ -325,21 +350,8 @@ function strandSVG(strand, count, cls) {
 
 /** Distractor concords: forms from other classes, never the right one. */
 function chipOptions(round) {
-  const pool = classes.filter((c) => c.class !== round.class).map((c) => ({ form: c.subj1, cls: c.class }));
-  const seen = new Set([round.expected]);
-  const picks = [];
-  while (picks.length < 3 && pool.length) {
-    const i = Math.floor(Math.random() * pool.length);
-    const cand = pool.splice(i, 1)[0];
-    if (seen.has(cand.form)) continue;
-    seen.add(cand.form);
-    picks.push(cand);
-  }
-  const right = { form: round.expected, cls: round.class };
-  const all = [right, ...picks];
-  // simple deterministic-ish shuffle
-  all.sort(() => Math.random() - 0.5);
-  return all;
+ // drawn from the run's seed, never Math.random, so challenge links replay exactly
+ return seededChips(round, runSeed, state.roundNo);
 }
 
 function showRound(round) {
