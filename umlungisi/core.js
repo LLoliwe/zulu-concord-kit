@@ -340,7 +340,7 @@ export function checkAgreement(noun, verb) {
       concord: null,
       status: "unsure",
       reason:
-        "outside coverage — no known primary subject concord at the start of the verb; v0 cannot check this verb. No rule covers this.",
+        "outside coverage: no known primary subject concord at the start of the verb; v0 cannot check this verb. No rule covers this.",
     };
   }
 
@@ -350,7 +350,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `outside coverage — cannot classify the noun "${noun}" by prefix; unsure, not an error. No rule covers this.`,
+      reason: `outside coverage: cannot classify the noun "${noun}" by prefix; unsure, not an error. No rule covers this.`,
     };
   }
 
@@ -361,7 +361,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "match",
-      reason: `matches this rule — subject concord "${concord}" matches all candidate classes (${candidates.join(", ")}). Draft rules, not a replacement for a teacher: check this.`,
+      reason: `matches this rule: subject concord "${concord}" matches all candidate classes (${candidates.join(", ")}). Draft rules, not a replacement for a teacher: check this.`,
     };
   }
 
@@ -370,7 +370,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `outside coverage — subject concord "${concord}" matches only some candidate classes (${matching.join(", ")}); the prefix is ambiguous, so v0 is unsure. No rule covers this.`,
+      reason: `outside coverage: subject concord "${concord}" matches only some candidate classes (${matching.join(", ")}); the prefix is ambiguous, so v0 is unsure. No rule covers this.`,
     };
   }
 
@@ -379,7 +379,7 @@ export function checkAgreement(noun, verb) {
       ...base,
       concord,
       status: "unsure",
-      reason: `outside coverage — subject concord "${concord}" is a personal one; the noun may not be the subject of this verb. No rule covers this.`,
+      reason: `outside coverage: subject concord "${concord}" is a personal one; the noun may not be the subject of this verb. No rule covers this.`,
     };
   }
 
@@ -387,7 +387,7 @@ export function checkAgreement(noun, verb) {
     ...base,
     concord,
     status: "mismatch",
-    reason: `conflicts with this rule — subject concord "${concord}" matches none of the candidate classes (${candidates.join(", ")}); expected ${expected
+    reason: `conflicts with this rule: subject concord "${concord}" matches none of the candidate classes (${candidates.join(", ")}); expected ${expected
       .map((e) => `"${e.subjectConcord}" (${e.class})`)
       .join(" or ")}. Per draft rules, source: ${expected[0]?.source ?? "no source"}.`,
   };
