@@ -15,6 +15,7 @@
 <body>
   <header class="masthead">
     <h1 class="wordmark">iQhoshambazo</h1>
+    <div class="habit" id="habit" aria-live="polite"></div>
     <nav aria-label="apps"><a href="../umlungisi/index.html">uMlungisi</a></nav>
   </header>
 
@@ -58,5 +59,40 @@
   </footer>
 
   <script type="module" src="./main.js"></script>
+<script>
+/* Habit loop (display only, stored on this device): day streak, rounds, best belt. Never touches the rule engine. */
+(function () {
+  var K = "zck-habit-v1";
+  function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function load() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function save(h) { try { localStorage.setItem(K, JSON.stringify(h)); } catch (e) {} }
+  function mark(h) {
+    var t = today(); if (h.last === t) return h;
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var ys = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+    h.streak = h.last === ys ? (h.streak || 0) + 1 : 1; h.last = t; return h;
+  }
+  function render() {
+    var h = load(), el = document.getElementById("habit"); if (!el) return;
+    var alive = h.last === today() || (function () { var y = new Date(); y.setDate(y.getDate() - 1); return h.last === y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate(); })();
+    var s = alive ? (h.streak || 0) : 0;
+    el.innerHTML = "<span><b>" + s + "</b> day streak</span><span><b>" + (h.rounds || 0) + "</b> " + ((h.rounds || 0) === 1 ? "belt" : "belts") + " done</span>" + (h.best ? "<span><b>" + h.best + "</b>/10 best belt</span>" : "");
+  }
+  window.zckHabit = function (kind, score) {
+    var h = mark(load()); h.rounds = (h.rounds || 0) + (kind === "round" ? 1 : 0); h.checks = (h.checks || 0) + (kind === "check" ? 1 : 0);
+    if (typeof score === "number" && score > (h.best || 0)) h.best = score; save(h); render();
+  };
+  document.addEventListener("DOMContentLoaded", render);
+  var form = document.getElementById("check-form");
+  if (form) form.addEventListener("submit", function () { window.zckHabit("check"); });
+  var seen = false;
+  new MutationObserver(function () {
+    var f = document.querySelector(".finish:not([hidden]) .bignum");
+    if (f && !seen && /\d/.test(f.textContent)) { seen = true; var n = parseInt(f.textContent, 10); window.zckHabit("round", isNaN(n) ? undefined : n); }
+    if (!f) seen = false;
+  }).observe(document.body, { childList: true, subtree: true });
+  render();
+})();
+</script>
 </body>
 </html>

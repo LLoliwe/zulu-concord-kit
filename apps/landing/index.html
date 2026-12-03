@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2a120b">
+<title>IsiZulu Dev Kit</title>
+<style>
+@font-face { font-family: "Host Grotesk"; src: url("./iqhoshambazo/fonts/host-grotesk-vf.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --paper:#2a120b; --surface:#3a1a10; --ink:#ffffff; --muted:#ead7cc; --line:#7a4430; --accent:#ffc21a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); color-scheme: dark; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 "Host Grotesk", system-ui, sans-serif; min-height: 100svh; padding: calc(28px + env(safe-area-inset-top)) 23px 40px; max-width: 1240px; margin: 0 auto; }
+h1 { font-weight: 700; font-size: clamp(48px, 11vw, 132px); line-height: .92; letter-spacing: -0.04em; margin: 40px 0 18px; }
+.lede { color: var(--muted); max-width: 40ch; font-size: 19px; }
+.band { display: block; width: 100%; height: 64px; margin: 40px 0; }
+.apps { display: grid; gap: 14px; }
+.app { display: grid; gap: 6px; padding: 26px 24px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); color: var(--ink); text-decoration: none; min-height: 150px; align-content: end; }
+.app:hover { border-color: var(--ink); border-top-color: var(--accent); }
+.app strong { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.app span { color: var(--muted); }
+.habit { display:flex; gap:22px; margin:0 0 18px; color:var(--muted); font-size:15px; } .habit b { color:var(--accent); font-size:22px; font-weight:700; }
+.note { color: var(--muted); font-size: 14px; margin-top: 36px; max-width: 70ch; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 980px) { body { padding: 44px 56px 56px; } .apps { grid-template-columns: 1fr 1fr; } .app { min-height: 240px; padding: 32px; } .app strong { font-size: 48px; } }
+</style>
+</head>
+<body>
+<h1>isiZulu concord,<br>woven.</h1>
+<p class="lede">One rule set for noun-class agreement, shown as beadwork. Two small apps: a drill and a checker.</p>
+<svg class="band" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">
+<g stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke">
+<polygon points="0,64 40,0 80,64" fill="#00743F"/><polygon points="80,0 120,64 160,0" fill="#F2B705"/><polygon points="160,64 200,0 240,64" fill="#00743F"/><polygon points="240,0 280,64 320,0" fill="#D1232A"/><polygon points="320,64 360,0 400,64" fill="#000000"/><polygon points="400,0 440,64 480,0" fill="#F2B705"/><polygon points="480,64 520,0 560,64" fill="#007C89"/><polygon points="560,0 600,64 640,0" fill="#ffffff"/><polygon points="640,64 680,0 720,64" fill="#C2185B"/><polygon points="720,0 760,64 800,0" fill="#000000"/><polygon points="800,64 840,0 880,64" fill="#00743F"/><polygon points="880,0 920,64 960,0" fill="#E8590C"/><polygon points="960,64 1000,0 1040,64" fill="#F2B705"/><polygon points="1040,0 1080,64 1120,0" fill="#1D4E89"/><polygon points="1120,64 1160,0 1200,64" fill="#D1232A"/>
+</g></svg>
+<div class="habit" id="habit"></div>
+<nav class="apps" aria-label="apps">
+<a class="app" href="./iqhoshambazo/index.html"><strong>iQhoshambazo</strong><span>Noun-class drill. Ten rounds, one belt.</span></a>
+<a class="app" href="./umlungisi/index.html"><strong>uMlungisi</strong><span>Agreement checker. Type a phrase, see the strands lock.</span></a>
+</nav>
+<p class="note">Draft rules from cited grammars, not yet checked by a first-language speaker. Use with a teacher.</p>
+<script>
+/* Habit loop (display only, stored on this device): day streak, rounds, best belt. Never touches the rule engine. */
+(function () {
+  var K = "zck-habit-v1";
+  function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function load() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function save(h) { try { localStorage.setItem(K, JSON.stringify(h)); } catch (e) {} }
+  function mark(h) {
+    var t = today(); if (h.last === t) return h;
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var ys = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+    h.streak = h.last === ys ? (h.streak || 0) + 1 : 1; h.last = t; return h;
+  }
+  function render() {
+    var h = load(), el = document.getElementById("habit"); if (!el) return;
+    var alive = h.last === today() || (function () { var y = new Date(); y.setDate(y.getDate() - 1); return h.last === y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate(); })();
+    var s = alive ? (h.streak || 0) : 0;
+    el.innerHTML = "<span><b>" + s + "</b> day streak</span><span><b>" + (h.rounds || 0) + "</b> " + ((h.rounds || 0) === 1 ? "belt" : "belts") + " done</span>" + (h.best ? "<span><b>" + h.best + "</b>/10 best belt</span>" : "");
+  }
+  window.zckHabit = function (kind, score) {
+    var h = mark(load()); h.rounds = (h.rounds || 0) + (kind === "round" ? 1 : 0); h.checks = (h.checks || 0) + (kind === "check" ? 1 : 0);
+    if (typeof score === "number" && score > (h.best || 0)) h.best = score; save(h); render();
+  };
+  document.addEventListener("DOMContentLoaded", render);
+  var form = document.getElementById("check-form");
+  if (form) form.addEventListener("submit", function () { window.zckHabit("check"); });
+  var seen = false;
+  new MutationObserver(function () {
+    var f = document.querySelector(".finish:not([hidden]) .bignum");
+    if (f && !seen && /\d/.test(f.textContent)) { seen = true; var n = parseInt(f.textContent, 10); window.zckHabit("round", isNaN(n) ? undefined : n); }
+    if (!f) seen = false;
+  }).observe(document.body, { childList: true, subtree: true });
+  render();
+})();
+</script>
+</body>
+</html>
