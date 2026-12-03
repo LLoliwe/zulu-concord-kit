@@ -58,4 +58,6 @@ Replace `rules/concords.json` and the steering notes in `.kiro/steering/`. The c
 
 ## Licence
 
+Code MIT, rule data CC BY-SA 4.0. Source: https://github.com/LLoliwe/zulu-concord-kit
+
 MIT for the code. The rule data derives from Wikipedia text and is CC BY-SA 4.0. Fonts keep their own OFL licences in `apps/shared/fonts/`. See `NOTICE`.
