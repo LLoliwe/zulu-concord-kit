@@ -77,9 +77,9 @@ function classOfConcord(concord): string | null {
 }
 
 const verdictText = {
-  match: "Zihlangana — the strands lock.",
-  mismatch: "Awehlangani — the strands snap out of phase.",
-  unsure: "Asiqiniseki — a hollow bead: v0 cannot judge this one.",
+  match: "Zihlangana: the strands lock.",
+  mismatch: "Awehlangani: the strands snap out of phase.",
+  unsure: "Asiqiniseki: a hollow bead: v0 cannot judge this one.",
 };
 
 /** Result names (owner rule, 2 Dec 2026): the label line is always the
@@ -88,8 +88,8 @@ function labelLine(report): string {
   const url = sourceUrlOf(report.labelSource);
   return `<p class="verdict-label">${esc(report.label)}` +
     (url
-      ? ` — <a href="${esc(url)}" target="_blank" rel="noopener">rule source</a></p>`
-      : ` — no rule covers this</p>`);
+      ? `: <a href="${esc(url)}" target="_blank" rel="noopener">rule source</a></p>`
+      : `: no rule covers this</p>`);
 }
 
 function sourceUrlOf(source: string): string {
@@ -122,7 +122,7 @@ function render(report): void {
         `<span class="form">${esc(c.subjectConcord)}<i class="hy"></i></span>` +
         (c.sourceUrl
           ? `<a class="src" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">source</a>`
-          : `<span class="src">no source — this rule should not exist</span>`) +
+          : `<span class="src">no source: this rule should not exist</span>`) +
         `</li>`
       );
     })
@@ -130,18 +130,18 @@ function render(report): void {
 
   // unsure: the noun's strand threads, but hollow (no claim of a verdict)
   const nounRow = nounStrand
-    ? `<div class="strandline"><span class="strand-label">${esc(report.noun || "—")} · class ${esc(nounClass)}</span>${strandSVG(nounStrand, { count: 16, animate: "thread", hollow: report.status === "unsure" })}</div>`
+    ? `<div class="strandline"><span class="strand-label">${esc(report.noun || "·")} · class ${esc(nounClass)}</span>${strandSVG(nounStrand, { count: 16, animate: "thread", hollow: report.status === "unsure" })}</div>`
     : "";
   const verbRow = verbStrand
     ? `<div class="strandline ${sameStrand ? "" : "broken"}"><span class="strand-label">${esc(report.concord)}<i class="hy"></i> · class ${esc(verbClass)}</span>${strandSVG(verbStrand, { count: 16, flip: !sameStrand, gapAt: sameStrand ? -1 : 6, delay: sameStrand ? 480 : 560, animate: sameStrand ? "locked" : "snapped" })}</div>`
     : "";
 
   const reading =
-    `<aside class="reading" aria-label="the reading"><h3>Ukufunda — the reading</h3><dl>` +
-    `<div><dt>noun</dt><dd>${esc(report.noun || "—")}</dd></div>` +
+    `<aside class="reading" aria-label="the reading"><h3>Ukufunda: the reading</h3><dl>` +
+    `<div><dt>noun</dt><dd>${esc(report.noun || "·")}</dd></div>` +
     `<div><dt>class</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(String(c.class))).join(", ") : "none by prefix"}</dd></div>` +
-    `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "—"}</dd></div>` +
-    `<div><dt>you wrote</dt><dd>${esc(report.concord || "—")}${report.concord ? '<i class="hy"></i>' : ""}</dd></div>` +
+    `<div><dt>rule says</dt><dd>${report.candidates.length ? report.candidates.map((c) => esc(c.subjectConcord) + '<i class="hy"></i>').join(", ") : "·"}</dd></div>` +
+    `<div><dt>you wrote</dt><dd>${esc(report.concord || "·")}${report.concord ? '<i class="hy"></i>' : ""}</dd></div>` +
     `<div><dt>result</dt><dd>${esc(report.label)}</dd></div>` +
     `</dl></aside>`;
   stage.innerHTML = `
@@ -153,7 +153,7 @@ function render(report): void {
     <p class="verdict ${esc(report.status)}">${verdictText[report.status]}</p>
     ${labelLine(report)}
     <p class="verdict-sub">${esc(report.reason)}</p>
-    ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix — unsure, not an error.</p>`}
+    ${cs ? `<ul class="candidate-list">${cs}</ul>` : `<p class="verdict-sub">No candidate class for &ldquo;${esc(report.noun)}&rdquo; by prefix: unsure, not an error.</p>`}
     <p class="source-note">Rule set: ${esc(report.ruleStatus)}. Known gaps: ${esc(report.gaps)}</p>`;
   stage.hidden = false;
   // the structural band takes the noun's strand; fall back to class 15 (uku-)

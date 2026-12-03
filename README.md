@@ -1,6 +1,6 @@
 # isiZulu Dev Kit
 
-Built for Kiroween 2026, Skeleton Crew category. Built with Kiro.
+Built for Kiroween 2026, Skeleton Crew category, by Lebohang Loliwe with Kiro.
 
 A small template for Bantu-language tools. isiZulu noun-class agreement lives in one rules file (`rules/concords.json`). One pure-TypeScript core reads it. Two static web apps sit on that core:
 
@@ -20,13 +20,25 @@ No backend, no accounts, no analytics. Everything runs in the browser.
 
 ## Run it
 
+You need Node 22.18 or newer, which runs the TypeScript directly. There are no dependencies to install.
+
 ```
+git clone https://github.com/LLoliwe/zulu-concord-kit.git
+cd zulu-concord-kit
 npm run gen     # rebuild core/generated/tables.ts from rules/concords.json
 npm test        # 62 tests
 npm run build   # writes dist/iqhoshambazo and dist/umlungisi
 ```
 
-Open `dist/iqhoshambazo/index.html` or `dist/umlungisi/index.html` in a browser. Node 22 or newer runs the TypeScript directly.
+Open `dist/iqhoshambazo/index.html` or `dist/umlungisi/index.html` in a browser.
+
+## Try it in two minutes
+
+1. Open the checker: https://lloliwe.github.io/zulu-concord-kit/umlungisi/
+2. Type `abantu bakhanya` and press Hlola. It matches the rule for class 2 and links the source.
+3. Type `izinja likhanya`. It conflicts: class 10 takes zi.
+4. Type `abantu ukhanya`. It says outside coverage, because u is a personal concord.
+5. Open the drill: https://lloliwe.github.io/zulu-concord-kit/iqhoshambazo/ and play ten rounds. At the end, save your belt or copy the challenge link.
 
 ## Layout
 

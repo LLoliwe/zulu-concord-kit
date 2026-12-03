@@ -97,7 +97,7 @@ function showRound(round): void {
   if (question) {
     question.innerHTML =
       `<span class="class-line">Class ${esc(round.class)} &middot; ${hy(esc(round.prefix))}</span> ` +
-      `<span class="gloss">&ldquo;${esc(round.gloss)}&rdquo; — pick the subject concord that threads:</span>` +
+      `<span class="gloss">&ldquo;${esc(round.gloss)}&rdquo;: pick the subject concord that threads:</span>` +
       `<strong class="noun-display">${esc(round.noun)}</strong>` +
       `<div class="strandline" style="margin-top:0.75rem">${strandSVG(st, 14, "thread")}</div>`;
   }
@@ -172,12 +172,12 @@ function answer(form, btn): void {
     feedback.innerHTML =
       `<p class="verdict ${result.right ? "match" : "mismatch"}">${esc(result.label)}</p>` +
       `<p class="verdict-sub">${result.right
-        ? "Iyahlangana — the bead locks onto the strand."
-        : "Iyawa — the bead drops out of the belt."}</p>` +
+        ? "Iyahlangana: the bead locks onto the strand."
+        : "Iyawa: the bead drops out of the belt."}</p>` +
       `<p class="verdict-sub">${hy(esc(result.rule))}</p>` +
       (labelUrl
-        ? `<p class="source-note">${esc(result.label)} — <a href="${esc(labelUrl)}" target="_blank" rel="noopener">rule source</a></p>`
-        : `<p class="source-note">${esc(result.label)} — no rule covers this</p>`);
+        ? `<p class="source-note">${esc(result.label)}: <a href="${esc(labelUrl)}" target="_blank" rel="noopener">rule source</a></p>`
+        : `<p class="source-note">${esc(result.label)}: no rule covers this</p>`);
   }
 
   const last = state.roundsSeen >= TOTAL_ROUNDS;
@@ -218,7 +218,7 @@ function updateCounters(): void {
   if (p) {
     const elapsed = (Date.now() - state.startedAt) / 1000;
     const per = state.roundsSeen > 0 ? elapsed / state.roundsSeen : 0;
-    p.textContent = per > 0 ? per.toFixed(1) : "–";
+    p.textContent = per > 0 ? per.toFixed(1) : "·";
   }
 }
 
