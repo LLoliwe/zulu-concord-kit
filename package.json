@@ -5,7 +5,7 @@
   "type": "module",
   "description": "isiZulu noun-class concord as data: one rule set, generated tables, two apps. DRAFT rules, not a replacement for a teacher.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "gen": "node scripts/gen-tables.ts",
