@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%268%27 fill=%27%232F5BFF%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>uMlungisi: check a phrase</title>
+<link rel="stylesheet" href="./theme.css">
+<style>
+@font-face{font-family:'Instrument Sans';font-style:italic;font-weight:400;font-display:swap;src:url(./fonts/instrument-sans-400i.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(./fonts/instrument-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/instrument-sans-600.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(./fonts/instrument-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/unbounded-500.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url(./fonts/unbounded-700.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:900;font-display:swap;src:url(./fonts/unbounded-900.woff2) format('woff2')}
+:root{--k:#0e3532;--v:#ff4d1c;--sun:#ffc531;--g:#16c25a;--r:#ff3b30;--fd:'Unbounded',sans-serif;--ft:'Instrument Sans',sans-serif}
+html,body{margin:0;padding:0;background:var(--v);color:var(--k);font-family:var(--ft);min-height:100svh}
+button{all:unset;box-sizing:border-box;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+.masthead{background:var(--k);color:var(--v);display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.masthead .wordmark,.vbanner .vword,.pchip b,.hero-actions button,h1{font-family:var(--fd)}
+.masthead .wordmark{font-weight:900;font-size:26px;letter-spacing:-.03em;margin:0}
+.masthead nav a{color:var(--v);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:2px solid var(--v);padding:8px 12px}
+.strand-band{display:none}
+.shell{max-width:480px;margin:0 auto}
+.hero{padding:26px 18px 10px}
+.giant-input{width:100%;box-sizing:border-box;background:#fff;border:0;border-radius:20px;box-shadow:0 10px 24px rgba(14,53,50,.18);font-family:inherit;font-weight:900;font-size:30px;letter-spacing:-.02em;padding:18px 16px;color:var(--k)}
+.giant-input::placeholder{color:#9aa30b}
+.hero-actions{margin-top:16px}
+.hero-actions button{display:block;width:100%;background:var(--k);color:var(--sun);text-align:center;font-weight:900;font-size:20px;letter-spacing:.06em;padding:18px 0;border-radius:16px;box-shadow:0 8px 20px rgba(255,77,28,.4);transition:transform .12s ease}.hero-actions button:active{transform:scale(.97)}
+.stage{padding:18px;min-height:420px}
+.vbanner{padding:18px;color:#fff;border-radius:22px}
+.vbanner.match{background:var(--g)}.vbanner.mismatch{background:var(--r)}.vbanner.unsure{background:#fff;color:var(--k);border:3px dashed rgba(14,53,50,.5)}
+.vbanner .vword{font-weight:900;font-size:44px;letter-spacing:-.03em;line-height:.95}
+.vbanner .vsub{font-weight:700;font-size:17px;margin-top:6px}
+.pair{display:flex;align-items:stretch;gap:10px;margin:14px 0}
+.pchip{flex:1;background:#fff;border:0;border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(14,53,50,.14)}
+.pair.match .pchip{box-shadow:0 0 0 3px var(--g)}
+.pair.mismatch .pchip:last-child{box-shadow:0 0 0 3px var(--r);transform:translateX(10px) rotate(2deg)}
+.pair.unsure .pchip{box-shadow:none;border:3px dashed rgba(14,53,50,.4)}
+.pchip .pk{display:block;font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#666}
+.pchip b{display:block;font-weight:900;font-size:32px;letter-spacing:-.02em;line-height:1.05;margin:4px 0}
+.pchip .pc{font-weight:700;font-size:13px;color:#444}
+.plink{display:flex;align-items:center;color:var(--k)}
+.plink svg{width:34px;height:18px}
+.pair.mismatch .plink{color:var(--r)}.pair.match .plink{color:var(--g)}
+.reading{margin:14px 0 12px;background:var(--k);color:#fff;padding:6px 16px;border-radius:18px}
+.reading div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #222}
+.reading div:last-child{border-bottom:0}
+.reading dt{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#999}
+.reading dd{margin:0;font-weight:900;font-size:18px;text-align:right}
+.verdict-label{font-weight:800;font-size:15px;margin:10px 0 4px}
+.verdict-label a{color:var(--k)}
+.verdict-sub{font-weight:600;font-size:14px;margin:6px 0}
+.candidate-list{list-style:none;margin:10px 0;padding:0;background:#fff;border-radius:18px;box-shadow:0 6px 16px rgba(14,53,50,.14)}
+.candidate-list li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eee}
+.candidate-list li:last-child{border-bottom:0}
+.candidate-list .cls{font-weight:700;font-size:13px;flex:1}
+.candidate-list .form{font-weight:900;font-size:24px}
+.candidate-list .src{font-weight:700;font-size:12px;color:#555}
+.source-note{font-weight:600;font-size:12px;color:#3c4300;margin-top:14px}
+.footer{max-width:480px;margin:0 auto;padding:8px 18px 40px;font-weight:600;font-size:12px;color:#3c4300}
+.footer a{color:var(--k)}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <h1 class="wordmark"><svg width="34" height="20" viewBox="0 0 44 24" style="vertical-align:-2px;margin-right:8px" aria-hidden="true"><rect x="2" y="4" width="24" height="16" rx="8" fill="none" stroke="#ff4d1c" stroke-width="6"/><rect x="18" y="4" width="24" height="16" rx="8" fill="none" stroke="#ffc531" stroke-width="6"/></svg>uMlungisi</h1>
+  <nav aria-label="apps"><a href="../iqhoshambazo/index.html">Daily ten</a></nav>
+</header>
+<div class="shell">
+  <main class="main-col">
+    <form id="check-form" class="hero">
+      <input id="giant-phrase" class="giant-input" aria-label="phrase: noun then verb, e.g. abantu bakhanya"
+             placeholder="abantu bakhanya" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="hero-actions">
+        <button type="submit">CHECK</button>
+      </div>
+    </form>
+    <section id="stage" class="stage" aria-live="polite"></section>
+  </main>
+</div>
+<footer class="footer">
+  <p>Draft rules from cited grammars. Not yet checked by a first-language speaker. Use with a teacher.</p>
+  <p>Township varieties such as isiTsotsi and tsotsitaal are studied separately: see
+  <a href="https://doi.org/10.2989/16073610509486392" target="_blank" rel="noopener">Rudwick 2005</a> and
+  <a href="https://doi.org/10.1353/anl.2014.0018" target="_blank" rel="noopener">Brookes 2014</a> (abstracts read, not the full papers).
+  This kit teaches the standard concord rule only and contains no kasi forms.</p>
+  <p class="sources">Rule set status: <span id="rule-status"></span>. Fonts:
+  Host Grotesk and Public Sans, SIL OFL: <a href="./fonts/OFL-host-grotesk.txt">Host Grotesk</a>, <a href="./fonts/OFL-public-sans.txt">Public Sans</a>.</p>
+</footer>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

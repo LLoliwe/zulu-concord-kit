@@ -1,0 +1,73 @@
+{
+ "lang": "Test pack",
+ "status": "draft",
+ "levels": [
+  {
+   "n": 1,
+   "name": "Beginner",
+   "items": [
+    {
+     "id": "t-01",
+     "en": "Placeholder card 1",
+     "text": "SAMPLE 1",
+     "note": "review-only placeholder, not a language",
+     "model": "none (placeholder)",
+     "prompt_id": "none",
+     "licence": "n/a",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "t-02",
+     "en": "Placeholder card 2",
+     "text": "SAMPLE 2",
+     "note": "review-only placeholder, not a language",
+     "model": "none (placeholder)",
+     "prompt_id": "none",
+     "licence": "n/a",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "t-03",
+     "en": "Placeholder card 3",
+     "text": "SAMPLE 3",
+     "note": "review-only placeholder, not a language",
+     "model": "none (placeholder)",
+     "prompt_id": "none",
+     "licence": "n/a",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "t-04",
+     "en": "Placeholder card 4",
+     "text": "SAMPLE 4",
+     "note": "review-only placeholder, not a language",
+     "model": "none (placeholder)",
+     "prompt_id": "none",
+     "licence": "n/a",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "t-05",
+     "en": "Placeholder card 5",
+     "text": "SAMPLE 5",
+     "note": "review-only placeholder, not a language",
+     "model": "none (placeholder)",
+     "prompt_id": "none",
+     "licence": "n/a",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    }
+   ]
+  }
+ ],
+ "levels_planned": [
+  2,
+  3,
+  4,
+  5
+ ]
+}

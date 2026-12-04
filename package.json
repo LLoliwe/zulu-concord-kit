@@ -1,0 +1,22 @@
+{
+  "name": "zulu-concord-kit",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "isiZulu noun-class concord as data: one rule set, generated tables, two apps. DRAFT rules, not a replacement for a teacher.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-tables.ts",
+    "eval-export": "node scripts/export-eval.ts",
+    "test": "node --test test/*.test.ts",
+    "build": "node scripts/build-apps.ts",
+    "demo-regen": "npm run gen && git diff --exit-code -- core/generated rules && npm test",
+    "check:public": "PUBLIC_BUILD=1 npm run build && node scripts/check-public-build.mjs && node scripts/crawl-404-check.mjs http://localhost:8697/iqhoshambazo/index.html /tmp/crawl.png",
+    "check:overflow": "node scripts/overflow-gate.cjs",
+    "check:photos": "node scripts/check-no-people-photos.mjs",
+    "check:review": "npm run build && node scripts/check-review-urls.mjs",
+    "assert:deployable": "node scripts/assert-deployable.mjs"
+  }
+}

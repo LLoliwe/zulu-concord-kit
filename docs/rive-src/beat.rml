@@ -1,0 +1,91 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" styleId="0:5" clip="true" width="390" height="520" name="Beat" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+        <Fill name="Background"><SolidColor colorValue="FF0E1116" name="C"/></Fill>
+
+        <Shape x="0" y="260" name="Slab" id="0:20">
+            <Rectangle width="390" height="520" originX="0" originY="0.5" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF2F5BFF" name="Color" id="0:21"><DataBindContext sourcePathIds="0:40-0:44" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+
+        <Shape x="195" y="150" name="Pulse" id="0:30">
+            <Ellipse width="120" height="120" name="Path"/>
+            <Stroke thickness="6" name="Stroke"><SolidColor colorValue="FFFFFFFF" name="C"/></Stroke>
+        </Shape>
+
+        <Shape x="45" y="380" name="XpTrack" id="0:31"><Rectangle width="300" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"/><Fill name="Fill"><SolidColor colorValue="40FFFFFF" name="C"/></Fill></Shape>
+        <Shape x="45" y="380" name="XpFill" id="0:32"><Rectangle width="40" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:50"/></Rectangle><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill></Shape>
+
+        <Shape x="45" y="410" name="StreakTrack" id="0:33"><Rectangle width="300" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"/><Fill name="Fill"><SolidColor colorValue="40FFFFFF" name="C"/></Fill></Shape>
+        <Shape x="45" y="410" name="StreakFill" id="0:34"><Rectangle width="40" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="20" converterId="0:51"/></Rectangle><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill></Shape>
+
+        <Shape x="45" y="440" name="CorrectTrack" id="0:35"><Rectangle width="300" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"/><Fill name="Fill"><SolidColor colorValue="40FFFFFF" name="C"/></Fill></Shape>
+        <Shape x="45" y="440" name="CorrectFill" id="0:36"><Rectangle width="40" height="10" originX="0" originY="0.5" cornerRadiusTL="5" cornerRadiusTR="5" cornerRadiusBL="5" cornerRadiusBR="5" name="Path"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="20" converterId="0:52"/></Rectangle><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill></Shape>
+
+        <StateMachine name="Beat" id="0:7">
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="700" y="-120"/>
+                <EntryState><StateTransition stateToId="0:12"/></EntryState>
+                <AnimationState x="200" animationId="0:6" id="0:12">
+                    <StateTransition stateToId="0:13" duration="0" flags="0" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="400" animationId="0:9" id="0:13">
+                    <StateTransition stateToId="0:14" duration="120">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:45" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="600" animationId="0:10" id="0:14"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="oneShot" duration="30" name="Enter" id="0:6">
+            <KeyedObject objectId="0:20"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="0" interpolationType="linear"/>
+                <KeyFrameDouble value="1" interpolationType="linear" frame="30"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="90" name="Hold" id="0:9">
+            <KeyedObject objectId="0:30"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="0.8" interpolationType="linear"/>
+                <KeyFrameDouble value="1.15" interpolationType="linear" frame="45"/>
+                <KeyFrameDouble value="0.8" interpolationType="linear" frame="90"/>
+            </KeyedProperty><KeyedProperty property="scaleY">
+                <KeyFrameDouble value="0.8" interpolationType="linear"/>
+                <KeyFrameDouble value="1.15" interpolationType="linear" frame="45"/>
+                <KeyFrameDouble value="0.8" interpolationType="linear" frame="90"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="24" name="Exit" id="0:10">
+            <KeyedObject objectId="0:20"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="1" interpolationType="linear"/>
+                <KeyFrameDouble value="0" interpolationType="linear" frame="24"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <CubicEaseInterpolator x1="0.2" y1="0.9" x2="0.2" y2="1" id="0:60"/>
+    </Artboard>
+
+    <DataConverterRangeMapper minInput="0" maxInput="150" minOutput="0" maxOutput="300" clampLower="true" clampUpper="true" name="XpToWidth" id="0:50"/>
+    <DataConverterRangeMapper minInput="0" maxInput="7" minOutput="0" maxOutput="300" clampLower="true" clampUpper="true" name="StreakToWidth" id="0:51"/>
+    <DataConverterRangeMapper minInput="0" maxInput="9" minOutput="0" maxOutput="300" clampLower="true" clampUpper="true" name="CorrectToWidth" id="0:52"/>
+
+    <ViewModel defaultInstanceId="0:46" name="Beat" id="0:40">
+        <ViewModelPropertyNumber name="xp" id="0:41"/>
+        <ViewModelPropertyNumber name="streak" id="0:42"/>
+        <ViewModelPropertyNumber name="correct" id="0:43"/>
+        <ViewModelPropertyColor name="accent" id="0:44"/>
+        <ViewModelPropertyBoolean name="leaving" id="0:45"/>
+        <ViewModelInstance exports="true" name="Default" id="0:46">
+            <ViewModelInstanceNumber propertyValue="60" viewModelPropertyId="0:41"/>
+            <ViewModelInstanceNumber propertyValue="5" viewModelPropertyId="0:42"/>
+            <ViewModelInstanceNumber propertyValue="7" viewModelPropertyId="0:43"/>
+            <ViewModelInstanceColor propertyValue="FF2F5BFF" viewModelPropertyId="0:44"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:45"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

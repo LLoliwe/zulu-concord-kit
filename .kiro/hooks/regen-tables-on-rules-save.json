@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Regenerate concord tables on rules save",
+      "trigger": "PostFileSave",
+      "description": "When rules/concords.json is saved, regenerate core/generated/tables.ts and rerun the test suite. The demo moment: one rule edit updates everything.",
+      "matcher": "rules/concords\\.json$",
+      "action": {
+        "type": "command",
+        "command": "npm run gen && npm test",
+        "timeout": 120
+      }
+    }
+  ]
+}

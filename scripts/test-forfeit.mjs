@@ -1,0 +1,11 @@
+import assert from "node:assert";
+import { forfeitFires, missedDays } from "../apps/iqhoshambazo/forfeit.ts";
+const D = (n) => { const d = new Date(2026, 0, 10 + n); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+assert.strictEqual(missedDays(D(0), D(2)), 1, "one day gap = one miss");
+assert.strictEqual(forfeitFires(D(0), D(2)), false, "first missed day is free");
+assert.strictEqual(missedDays(D(0), D(3)), 2, "two day gap = two misses");
+assert.strictEqual(forfeitFires(D(0), D(3)), true, "fires exactly on the second consecutive miss");
+assert.strictEqual(forfeitFires(D(0), D(6)), true, "further misses keep the same single forfeit");
+assert.strictEqual(forfeitFires(D(0), D(0)), false, "same day never fires");
+assert.strictEqual(forfeitFires(D(3), D(1)), false, "clock moved backwards: no new penalty");
+console.log("forfeit tests: 7/7 ok");

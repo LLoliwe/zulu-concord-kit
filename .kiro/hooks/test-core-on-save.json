@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run core unit tests on save",
+      "trigger": "PostFileSave",
+      "description": "When any file under core/ is saved, rerun the node:test unit suite to catch breakage immediately.",
+      "matcher": "core/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test",
+        "timeout": 120
+      }
+    }
+  ]
+}

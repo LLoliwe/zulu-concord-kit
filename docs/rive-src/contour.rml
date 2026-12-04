@@ -1,0 +1,94 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" styleId="0:5" clip="false" width="400" height="400" name="Contour" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Shape x="200" y="200" name="Core" id="0:30">
+            <Ellipse width="60" height="40" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:60"/><DataBindContext sourcePathIds="0:40-0:41" propertyKey="21" converterId="0:61"/></Ellipse>
+            <Fill name="Fill"><SolidColor colorValue="55FFFFFF" name="C" id="0:31"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+        <Shape x="200" y="200" name="R1" id="0:32">
+            <Ellipse width="110" height="74" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:62"/><DataBindContext sourcePathIds="0:40-0:41" propertyKey="21" converterId="0:63"/></Ellipse>
+            <Stroke thickness="2.5" name="S"><SolidColor colorValue="CCFFFFFF" name="C"/></Stroke>
+        </Shape>
+        <Shape x="200" y="200" name="R2" id="0:34">
+            <Ellipse width="170" height="114" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:64"/><DataBindContext sourcePathIds="0:40-0:41" propertyKey="21" converterId="0:65"/></Ellipse>
+            <Stroke thickness="2.5" name="S"><SolidColor colorValue="99FFFFFF" name="C"/></Stroke>
+        </Shape>
+        <Shape x="200" y="200" name="R3" id="0:36">
+            <Ellipse width="230" height="154" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:66"/><DataBindContext sourcePathIds="0:40-0:41" propertyKey="21" converterId="0:67"/></Ellipse>
+            <Stroke thickness="2" name="S"><SolidColor colorValue="66FFFFFF" name="C"/></Stroke>
+        </Shape>
+        <Shape x="200" y="200" name="R4" id="0:38">
+            <Ellipse width="290" height="194" name="Path"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="20" converterId="0:68"/><DataBindContext sourcePathIds="0:40-0:41" propertyKey="21" converterId="0:69"/></Ellipse>
+            <Stroke thickness="2" name="S"><SolidColor colorValue="44FFFFFF" name="C"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Contour" id="0:7">
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="700" y="-120"/>
+                <EntryState><StateTransition stateToId="0:12"/></EntryState>
+                <AnimationState x="200" animationId="0:6" id="0:12"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="loop" duration="240" name="Breathe" id="0:6">
+            <KeyedObject objectId="0:32"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="0.96" interpolationType="linear"/>
+                <KeyFrameDouble value="1.06" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="0.96" interpolationType="linear" frame="240"/>
+            </KeyedProperty><KeyedProperty property="scaleY">
+                <KeyFrameDouble value="0.96" interpolationType="linear"/>
+                <KeyFrameDouble value="1.06" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="0.96" interpolationType="linear" frame="240"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:34"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="1.04" interpolationType="linear"/>
+                <KeyFrameDouble value="0.95" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="1.04" interpolationType="linear" frame="240"/>
+            </KeyedProperty><KeyedProperty property="scaleY">
+                <KeyFrameDouble value="1.04" interpolationType="linear"/>
+                <KeyFrameDouble value="0.95" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="1.04" interpolationType="linear" frame="240"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:36"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="0.97" interpolationType="linear"/>
+                <KeyFrameDouble value="1.05" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="0.97" interpolationType="linear" frame="240"/>
+            </KeyedProperty><KeyedProperty property="scaleY">
+                <KeyFrameDouble value="0.97" interpolationType="linear"/>
+                <KeyFrameDouble value="1.05" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="0.97" interpolationType="linear" frame="240"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:38"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="1.03" interpolationType="linear"/>
+                <KeyFrameDouble value="0.96" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="1.03" interpolationType="linear" frame="240"/>
+            </KeyedProperty><KeyedProperty property="scaleY">
+                <KeyFrameDouble value="1.03" interpolationType="linear"/>
+                <KeyFrameDouble value="0.96" interpolationType="linear" frame="120"/>
+                <KeyFrameDouble value="1.03" interpolationType="linear" frame="240"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="40" maxOutput="90" clampLower="true" clampUpper="true" name="W0" id="0:60"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="27" maxOutput="60" clampLower="true" clampUpper="true" name="H0" id="0:61"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="80" maxOutput="170" clampLower="true" clampUpper="true" name="W1" id="0:62"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="54" maxOutput="114" clampLower="true" clampUpper="true" name="H1" id="0:63"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="120" maxOutput="250" clampLower="true" clampUpper="true" name="W2" id="0:64"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="80" maxOutput="168" clampLower="true" clampUpper="true" name="H2" id="0:65"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="160" maxOutput="330" clampLower="true" clampUpper="true" name="W3" id="0:66"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="107" maxOutput="220" clampLower="true" clampUpper="true" name="H3" id="0:67"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="200" maxOutput="400" clampLower="true" clampUpper="true" name="W4" id="0:68"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="134" maxOutput="268" clampLower="true" clampUpper="true" name="H4" id="0:69"/>
+
+    <ViewModel defaultInstanceId="0:46" name="Contour" id="0:40">
+        <ViewModelPropertyNumber name="level" id="0:41"/>
+        <ViewModelPropertyColor name="accent" id="0:42"/>
+        <ViewModelInstance exports="true" name="Default" id="0:46">
+            <ViewModelInstanceNumber propertyValue="50" viewModelPropertyId="0:41"/>
+            <ViewModelInstanceColor propertyValue="55FFFFFF" viewModelPropertyId="0:42"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

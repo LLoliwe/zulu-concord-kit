@@ -1,0 +1,470 @@
+{
+ "lang": "Tshivenda",
+ "status": "draft",
+ "levels": [
+  {
+   "n": 1,
+   "name": "Beginner",
+   "items": [
+    {
+     "id": "greet-01",
+     "category": "greetings",
+     "en": "Hello",
+     "text": "Ndaa",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-02",
+     "category": "greetings",
+     "en": "Good morning",
+     "text": "Ndaa matsheloni",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-03",
+     "category": "greetings",
+     "en": "Good evening",
+     "text": "Ndaa madekwana",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-04",
+     "category": "greetings",
+     "en": "How are you?",
+     "text": "Ni khou vuwa hani?",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-05",
+     "category": "greetings",
+     "en": "I am fine",
+     "text": "Ndi hone",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-06",
+     "category": "greetings",
+     "en": "Goodbye",
+     "text": "Zwavhudi",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-07",
+     "category": "greetings",
+     "en": "See you tomorrow",
+     "text": "Ri do dovha ra vhonana matshelo",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "greet-08",
+     "category": "greetings",
+     "en": "Welcome",
+     "text": "Vho tanganedzwa",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "num-01",
+     "category": "numbers",
+     "en": "One",
+     "text": "Thihi",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "num-02",
+     "category": "numbers",
+     "en": "Two",
+     "text": "Mbili",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "num-04",
+     "category": "numbers",
+     "en": "Four",
+     "text": "Nṋa",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "num-05",
+     "category": "numbers",
+     "en": "Five",
+     "text": "Ṱhanu",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "num-06",
+     "category": "numbers",
+     "en": "Ten",
+     "text": "Fumi",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "fam-01",
+     "category": "family",
+     "en": "Mother",
+     "text": "Mme",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "fam-02",
+     "category": "family",
+     "en": "Father",
+     "text": "Khotsi",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "fam-05",
+     "category": "family",
+     "en": "Grandmother",
+     "text": "Makhulu",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "fam-06",
+     "category": "family",
+     "en": "Child",
+     "text": "Ṅwana",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "food-01",
+     "category": "food",
+     "en": "Water",
+     "text": "Maḓi",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "food-04",
+     "category": "food",
+     "en": "Meat",
+     "text": "Nyama",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "food-05",
+     "category": "food",
+     "en": "I am hungry",
+     "text": "Ndi na nḓala",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "food-06",
+     "category": "food",
+     "en": "I am thirsty",
+     "text": "Ndi na ḓora",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-01",
+     "category": "places",
+     "en": "Home",
+     "text": "Hayani",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-02",
+     "category": "places",
+     "en": "School",
+     "text": "Tshikolo",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-03",
+     "category": "places",
+     "en": "Shop",
+     "text": "Vhengeleni",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-04",
+     "category": "places",
+     "en": "Where is the toilet?",
+     "text": "Tshiṱambiselo tshi ngafhi?",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-05",
+     "category": "places",
+     "en": "Taxi",
+     "text": "Thekisi",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "place-06",
+     "category": "places",
+     "en": "Clinic",
+     "text": "Kiliniki",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-01",
+     "category": "courtesy",
+     "en": "Please",
+     "text": "Ndi khou humbela",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-02",
+     "category": "courtesy",
+     "en": "Thank you",
+     "text": "Ndi a livhuwa",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-03",
+     "category": "courtesy",
+     "en": "Yes",
+     "text": "Ee",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-04",
+     "category": "courtesy",
+     "en": "No",
+     "text": "Hai",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-05",
+     "category": "courtesy",
+     "en": "Sorry",
+     "text": "Ndi khou humbela pfarelo",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-06",
+     "category": "courtesy",
+     "en": "Excuse me",
+     "text": "Pfarelo, ndi khou humbela u fhira",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-07",
+     "category": "courtesy",
+     "en": "What is your name?",
+     "text": "Dzina ḽanu ndi nnyi?",
+     "note": "model confidence: medium",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    },
+    {
+     "id": "court-08",
+     "category": "courtesy",
+     "en": "My name is Lebo",
+     "text": "Dzina ḽanga ndi Lebo",
+     "note": "model confidence: high",
+     "model": "Manus 2.0 Lite (model behind it not named)",
+     "prompt_id": "p-phr-01",
+     "licence": "not stated by tool; model output, unreviewed",
+     "generated_on": "2026-12-04",
+     "source": "none, model-generated"
+    }
+   ]
+  }
+ ],
+ "levels_planned": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "pulled_from_draft": [
+  {
+   "id": "num-03",
+   "en": "Three",
+   "text_removed": "Tharu",
+   "reason": "Three looks off (flagged by Security, unverified)"
+  },
+  {
+   "id": "fam-03",
+   "en": "Sister",
+   "text_removed": "Khaladzi wa musidzana",
+   "reason": "Sister built on a word that may mean aunt (flagged, unverified)"
+  },
+  {
+   "id": "fam-04",
+   "en": "Brother",
+   "text_removed": "Khaladzi wa mutukana",
+   "reason": "Brother built on a word that may mean aunt (flagged, unverified)"
+  },
+  {
+   "id": "food-02",
+   "en": "Bread",
+   "text_removed": "Vhuswa",
+   "reason": "Bread equals Maize meal word (flagged by Language Data scan, unverified)"
+  },
+  {
+   "id": "food-03",
+   "en": "Maize meal",
+   "text_removed": "Vhuswa ha mavhele",
+   "reason": "collides with Bread (flagged, unverified)"
+  }
+ ]
+}

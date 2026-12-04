@@ -1,0 +1,16 @@
+isiZulu Dev Kit
+Copyright (c) 2026 Lebohang Loliwe. Code is MIT licensed (see LICENSE).
+
+Third-party material
+
+1. rules/concords.json and the generated core/generated/tables.ts hold facts on isiZulu noun classes and concords
+   taken from the English Wikipedia article "Zulu grammar"
+   (https://en.wikipedia.org/wiki/Zulu_grammar), fetched 2 December 2026.
+   Wikipedia text is available under the Creative Commons Attribution-ShareAlike 4.0 licence
+   (https://creativecommons.org/licenses/by-sa/4.0/). The rule data is therefore a derivative of that text and
+   is shared under CC BY-SA 4.0. The data is a DRAFT that no Zulu speaker has checked.
+
+2. Fonts: Host Grotesk and Public Sans, both under the SIL Open Font License 1.1.
+   The licence texts are in apps/shared/fonts/.
+
+3. Museum pages and papers named in the iQhoshambazo "Sources" section are linked, not copied.
